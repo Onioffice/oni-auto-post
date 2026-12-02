@@ -40,6 +40,11 @@ Trả lời DUY NHẤT khối:
     const t2 = await claude({ max_tokens: 16000, system: 'Chỉ trả về đúng 1 khối JSON hợp lệ, không thêm chữ nào khác.', messages: [{ role: 'user', content: 'Sửa đoạn sau thành JSON hợp lệ, giữ nguyên nội dung:\n' + t }] });
     j = layJSON(t2);
   }
+  // 02/12/2026: báo cáo #5 lưu rỗng vì JSON thiếu khóa "nd" → không lưu báo cáo rỗng, báo lỗi để Agent Kỹ thuật chạy lại
+  if (!String(j.nd || '').trim()) {
+    console.error('Khóa nhận được:', Object.keys(j).join(','), '| đầu văn bản:', t.slice(0, 400));
+    throw new Error('Báo cáo trả về thiếu nội dung (nd) – không lưu bản rỗng');
+  }
   const ns = (Array.isArray(j.ngansach) ? j.ngansach : []).filter(x => x.thang === thangSau && NT.includes(x.nen_tang) && Number(x.ke_hoach) >= 0)
     .map(x => ({ ...x, ke_hoach: Math.round(Number(x.ke_hoach) / 100000) * 100000 }));
   const r = await crm('/api/tp', { method: 'POST', body: JSON.stringify({ loai: thang ? 'thang' : 'tuan', tieu_de: j.tieu_de || (thang ? 'Báo cáo tháng' : 'Báo cáo tuần'), nd: j.nd || '', de_xuat: j.de_xuat || [], ...(ns.length ? { ngansach: ns } : {}) }) });
