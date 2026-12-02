@@ -117,7 +117,21 @@ export function layJSON(text) {
   const thu = [];
   const f = text.match(/```(?:json)?\s*([\s\S]*?)```/); if (f) thu.push(f[1]);
   const i = text.indexOf('{'), j = text.lastIndexOf('}'); if (i >= 0 && j > i) thu.push(text.slice(i, j + 1));
-  for (const t of thu) { try { return JSON.parse(t); } catch (e) {} }
+  // 02/12/2026: Claude hay xuống dòng/tab thật bên trong chuỗi → JSON.parse hỏng. Thử bản đã thoát ký tự điều khiển trong chuỗi.
+  const sua = t => { let o = '', trong = false, esc = false;
+    for (const c of t) {
+      if (trong) {
+        if (esc) { o += c; esc = false; continue; }
+        if (c === '\\') { o += c; esc = true; continue; }
+        if (c === '"') { trong = false; o += c; continue; }
+        if (c === '\n') { o += '\\n'; continue; }
+        if (c === '\r') continue;
+        if (c === '\t') { o += '\\t'; continue; }
+        o += c;
+      } else { if (c === '"') trong = true; o += c; }
+    }
+    return o.replace(/,\s*([}\]])/g, '$1'); };
+  for (const t of [...thu, ...thu.map(sua)]) { try { return JSON.parse(t); } catch (e) {} }
   throw new Error('Claude không trả về JSON: ' + text.replace(/\s+/g, ' ').slice(0, 300));
 }
 

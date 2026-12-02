@@ -34,7 +34,12 @@ Trả lời DUY NHẤT khối:
 {"tieu_de":"…","nd":"nội dung báo cáo, xuống dòng bằng \\n","de_xuat":["…"]${thang && !daDuyet ? ',"ngansach":[{"thang":"' + thangSau + '","nen_tang":"google","ke_hoach":0,"ly_do":"…","muc_tieu":{"lead":0,"cpl":0}}]' : ''}}
 \`\`\`` }]
   });
-  const j = layJSON(t);
+  let j;
+  try { j = layJSON(t); }
+  catch (e) {   // 02/12/2026: báo cáo tháng 11 hỏng vì JSON lỗi → nhờ Claude trả lại đúng JSON 1 lần
+    const t2 = await claude({ max_tokens: 16000, system: 'Chỉ trả về đúng 1 khối JSON hợp lệ, không thêm chữ nào khác.', messages: [{ role: 'user', content: 'Sửa đoạn sau thành JSON hợp lệ, giữ nguyên nội dung:\n' + t }] });
+    j = layJSON(t2);
+  }
   const ns = (Array.isArray(j.ngansach) ? j.ngansach : []).filter(x => x.thang === thangSau && NT.includes(x.nen_tang) && Number(x.ke_hoach) >= 0)
     .map(x => ({ ...x, ke_hoach: Math.round(Number(x.ke_hoach) / 100000) * 100000 }));
   const r = await crm('/api/tp', { method: 'POST', body: JSON.stringify({ loai: thang ? 'thang' : 'tuan', tieu_de: j.tieu_de || (thang ? 'Báo cáo tháng' : 'Báo cáo tuần'), nd: j.nd || '', de_xuat: j.de_xuat || [], ...(ns.length ? { ngansach: ns } : {}) }) });
