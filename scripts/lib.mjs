@@ -20,7 +20,7 @@ Giải pháp tối ưu chi phí cho doanh nghiệp hiện đại.
 // 24/11/2026 (Boss duyệt): bài + việc chị giao nằm ở kho CRM (Supabase, hàm mkt-api) – 1 kho duy nhất.
 // Các thứ khác (công tắc, cổng Grok, nhật ký, Sổ lỗi web) vẫn ở Cloudflare Worker.
 // Máy tự xin mã OIDC của GitHub cho đúng repo này → không có khóa bí mật nào cho kho CRM.
-export const CRM_URL = 'https://vlhwncwycicuyxpvrzyo.supabase.co/functions/v1/mkt-api';
+export const CRM_URL = 'https://crm.onioffice.com/functions/v1/mkt-api';
 const DUNG_CRM = true;
 // 25/11/2026 (Boss duyệt gộp bảng điều khiển vào CRM): công tắc, nhật ký máy, Sổ lỗi, báo cáo tuần cũng đọc/ghi ở CRM.
 // 25/11 chiều: bỏ Grok Bot (chị không dùng nữa) → Agent Thu thập tin ghi kho tin ở CRM (/api/tin);
