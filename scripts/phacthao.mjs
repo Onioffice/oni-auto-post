@@ -6,13 +6,13 @@
 // Agent KHÔNG tự duyệt, KHÔNG dựng, KHÔNG đăng. Ảnh phác thảo lưu ở kho ảnh nội bộ CRM (bucket mkt-phac-thao, không có dữ liệu khách).
 import fs from 'node:fs';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
-import { crm, claude, layJSON, ghiLoi, ghiNhatKy, homNay } from './lib.mjs';
+import { crm, claude, layJSON, ghiLoi, ghiNhatKy, homNay, khoaGemini } from './lib.mjs';
 import { layCaiDat } from './lib.mjs';
 import { chuanBi } from './khung.mjs';
 import { PHONG_CACH } from './video.mjs';
 const QUY_TAC = fs.readFileSync(new URL('../prompts/quy-tac.md', import.meta.url), 'utf8');
 const MOI_LAN = Number(process.env.PHAC_MOI_LAN || 3);
-const GEMINI = process.env.GEMINI_API_KEY || '';
+let GEMINI = process.env.GEMINI_API_KEY || '';
 const ghiVideo = p => crm('/api/video', { method: 'POST', body: JSON.stringify(p) });
 const taiAnh = (ten, buf) => crm('/api/anh', { method: 'POST', body: JSON.stringify({ ten, b64: buf.toString('base64') }) });
 
@@ -50,6 +50,7 @@ Số phần tử "canh" phải bằng đúng ${(v.phan_canh || []).length}.` }]
 }
 
 async function anhGemini(prompt) {
+  if (!GEMINI) GEMINI = await khoaGemini();
   if (!GEMINI) return null;
   try {
     const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict', {

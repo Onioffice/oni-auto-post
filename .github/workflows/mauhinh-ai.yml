@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       so_pa: { description: 'Số phương án mỗi kênh', default: '2' }
-permissions: { contents: write }
+permissions: { contents: write, id-token: write }
 jobs:
   ve:
     runs-on: ubuntu-latest

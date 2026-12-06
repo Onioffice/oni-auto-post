@@ -45,6 +45,11 @@ export async function crm(duong, opt = {}, lan = 1) {
   if (!r.ok) throw new Error(`Kho CRM lỗi ${r.status}: ${j.loi || ''}`);
   return j;
 }
+// 06/12/2026: khoá Gemini – ưu tiên khoá GitHub, không có thì lấy ở CRM (Kết nối & Khoá API, Giám đốc tự dán).
+export async function khoaGemini() {
+  if (process.env.GEMINI_API_KEY) return process.env.GEMINI_API_KEY;
+  try { const j = await crm('/api/khoa/gemini'); return j.key || ''; } catch (e) { console.error('Không lấy được khoá Gemini ở CRM:', e.message); return ''; }
+}
 async function kho(duong, opt = {}, lan = 1) {
   if (DUNG_CRM && (duong.startsWith('/api/mk') || VE_CRM.includes(duong.split('?')[0]))) return crm(duong, opt);
   // Cloudflare KV chỉ cho ghi 1 lần/giây vào cùng một khóa → ghi dồn dập bị lỗi 500/429: đợi rồi thử lại

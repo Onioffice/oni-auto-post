@@ -2,10 +2,11 @@
 // Gemini vẽ ảnh nền (không chữ, không logo) theo ảnh tham chiếu lì xì/hộp lịch; Claude-bot ghép khung chữ, logo, chú thích AI.
 // Chạy tay: workflow "Vẽ hình mẫu AI" → kết quả ở demo/mau-ai/ để chị duyệt. Chưa dùng cho bài đăng thật.
 import fs from 'node:fs';
-import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
+import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { chuanBi } from './khung.mjs';
+import { khoaGemini } from './lib.mjs';
 
-const KEY = process.env.GEMINI_API_KEY || '';
+let KEY = '';
 const API = 'https://generativelanguage.googleapis.com/v1beta';
 const OUT = 'demo/mau-ai/'; fs.mkdirSync(OUT, { recursive: true });
 const K = { navy: '#0C1A37', navy2: '#16264A', kem: '#E9E1CE', kem2: '#F3EEE3', vang: '#C8A96A', vang2: '#E2CB97' };
@@ -124,7 +125,8 @@ async function ghep(m, anh, lg) {
   return cv.toBuffer('image/jpeg', 92);
 }
 
-if (!KEY) throw new Error('Thiếu GEMINI_API_KEY');
+KEY = await khoaGemini();
+if (!KEY) throw new Error('Thiếu khoá Gemini (GitHub hoặc CRM → Kết nối & Khoá API)');
 await chuanBi();
 const model = await chonModel();
 if (!model) throw new Error('Khóa Google AI không có model vẽ ảnh');
