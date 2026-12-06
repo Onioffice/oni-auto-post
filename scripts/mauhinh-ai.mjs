@@ -21,11 +21,11 @@ const STYLE = 'Photorealistic editorial interior photograph for a premium servic
 const MAU = [
   { id: 'facebook', W: 1080, H: 1350, ar: '4:5', theme: 'navy', scene: 'A bright reception lounge: a young Vietnamese receptionist in a navy blazer hands an envelope of mail to a young businessman; navy velvet sofa and cream velvet armchairs, brass floor lamp.',
     eyebrow: 'VĂN PHÒNG ẢO · TÂN ĐỊNH', t: ['Địa chỉ trụ sở', 'chuyên nghiệp'], sub: 'Nhận thư hộ · Lễ tân · Phòng họp khi cần', cta: 'Nhắn Zalo tư vấn' },
-  { id: 'instagram', W: 1080, H: 1350, ar: '4:5', theme: 'kem', scene: 'A small meeting room: four young Vietnamese professionals discussing around an oak table, navy velvet chairs, cream walls, brass pendant lights, a large screen on the wall turned off.',
+  { id: 'instagram', W: 1080, H: 1350, ar: '4:5', theme: 'navy', scene: 'A small meeting room: four young Vietnamese professionals discussing around an oak table, navy velvet chairs, cream walls, brass pendant lights, a large screen on the wall turned off.',
     eyebrow: 'PHÒNG HỌP THEO GIỜ', t: ['Gặp đối tác', 'đúng tầm'], sub: 'Màn hình lớn · Trà nước · Lễ tân đón khách', cta: 'Đặt lịch xem phòng' },
   { id: 'website', W: 1200, H: 675, ar: '16:9', theme: 'navy', scene: 'A private office for a small team of three young Vietnamese founders working at oak desks, one navy velvet accent wall, cream velvet chairs, large window with a soft city view.',
     eyebrow: 'VĂN PHÒNG TRỌN GÓI', t: ['Vào làm ngay,', 'không lo thiết lập'], sub: 'Nội thất sẵn · Internet · Lễ tân · 2 cơ sở TP.HCM', cta: 'Xem bảng giá' },
-  { id: 'linkedin', W: 1200, H: 627, ar: '16:9', theme: 'kem', scene: 'A young Vietnamese entrepreneur signing company registration documents with a friendly consultant in a cream velvet lounge corner with navy cushions and a brass desk lamp.',
+  { id: 'linkedin', W: 1200, H: 627, ar: '16:9', theme: 'navy', scene: 'A young Vietnamese entrepreneur signing company registration documents with a friendly consultant in a cream velvet lounge corner with navy cushions and a brass desk lamp.',
     eyebrow: 'THÀNH LẬP DOANH NGHIỆP', t: ['Trụ sở đầu tiên', 'cho công ty mới'], sub: 'Địa chỉ đăng ký kinh doanh + hỗ trợ thủ tục', cta: 'Tư vấn miễn phí' },
 ];
 

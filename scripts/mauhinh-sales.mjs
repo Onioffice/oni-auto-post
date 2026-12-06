@@ -1,7 +1,7 @@
 // 07/12/2026 – Mẫu bài "đậm chất sales" (Boss gửi mẫu Giáng sinh 2026 của Oni làm chuẩn):
 // logo to, nhãn đỏ chiến dịch, tiêu đề vàng nổi, băng ruy-băng chữ viết tay, ảnh AI trong khung vòm,
 // thẻ địa chỉ, dải ưu đãi đỏ, thẻ giá to (kèm giá gồm VAT), dải quyền lợi có biểu tượng, chân hotline + web + QR.
-// Tông: navy nhung + kem be (bao lì xì & hộp lịch Tết 2027). Ảnh do Gemini vẽ. Chạy tay → demo/mau-sales/.
+// 07/12/2026 Boss chốt: NỀN LUÔN NAVY (nền kem không nổi) – kem be chỉ dùng cho thẻ, ruy băng. Tông: navy nhung + kem be (bao lì xì & hộp lịch Tết 2027). Ảnh do Gemini vẽ. Chạy tay → demo/mau-sales/.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
@@ -20,7 +20,7 @@ const MAU = [
     diachi: ['01 Nguyễn Văn Nguyễn,', 'Phường Tân Định, TP.HCM'], uudai: ['Gói Basic', 'Tặng thêm 1 tháng'],
     gia: '350.000', giaVat: 'Chưa VAT · 385.000đ gồm VAT', phu: [['clock', 'Hợp đồng 12 tháng', 'trả 1 lần'], ['unlock', 'Không cần', 'đặt cọc']],
     loi: 'Quyền lợi văn phòng ảo', ql: [['pin', 'Địa chỉ đăng ký', 'kinh doanh'], ['mail', 'Nhận thư,', 'bưu phẩm'], ['receipt', 'Xuất hóa đơn', 'VAT'], ['file', 'Hỗ trợ thủ tục', 'thành lập DN']] },
-  { id: 'vpa-govap', nen: 'kem', pill: 'ĐÓN NĂM MỚI 2027', tieude: 'VĂN PHÒNG ẢO', ruybang: 'Địa chỉ đẹp tại P. Gò Vấp',
+  { id: 'vpa-govap', nen: 'navy', pill: 'ĐÓN NĂM MỚI 2027', tieude: 'VĂN PHÒNG ẢO', ruybang: 'Địa chỉ đẹp tại P. Gò Vấp',
     anh: 'A cheerful young Vietnamese businessman in a white shirt and navy trousers giving a thumbs-up while holding a laptop, in a bright modern office with cream walls, oak desks, navy velvet chairs and brass pendant lamps. Half-body portrait, subject on the right half.',
     diachi: ['70 Đường số 8, KDC CityLand', 'Park Hills, Phường Gò Vấp'], uudai: ['Gói 12 tháng', 'Tặng thêm 3 tháng'],
     gia: '499.000', giaVat: 'Chưa VAT · 548.900đ gồm VAT', phu: [['clock', 'Ưu đãi đến hết', '31/01/2027'], ['unlock', 'Không cần', 'đặt cọc']],
@@ -135,13 +135,14 @@ async function ghep(m, anh, logo, qr) {
 
 await chuanBi(); await fontViet();
 const THU = process.env.ANH_THU || ''; // chạy thử bố cục bằng 1 ảnh có sẵn, không gọi Gemini
-const KEY = THU ? '' : await khoaGemini(); if (!THU && !KEY) throw new Error('Thiếu khoá Gemini');
-const model = THU ? '' : await chonModel(KEY); console.log('Dùng:', model || 'ảnh thử');
+const KEY = (THU || process.env.DUNG_LAI) ? '' : await khoaGemini(); if (!THU && !process.env.DUNG_LAI && !KEY) throw new Error('Thiếu khoá Gemini');
+const model = (THU || process.env.DUNG_LAI) ? '' : await chonModel(KEY); console.log('Dùng:', model || 'ảnh thử');
 let logo = null; try { const r = await fetch('https://onioffice.vn/wp-content/uploads/2026/01/LogoOnihub.png'); if (r.ok) logo = await loadImage(Buffer.from(await r.arrayBuffer())); } catch (e) { /* bỏ qua */ }
 const qr = fs.existsSync('assets/ref/qr-oni.png') ? await loadImage('assets/ref/qr-oni.png') : null;
 for (const m of MAU) {
   for (let k = 1; k <= Number(process.env.SO_PA || 2); k++) {
-    const b = THU ? fs.readFileSync(THU) : await ve(KEY, model, m.anh); if (!b) continue;
+    const cu = `${OUT}${m.id}-${k}-anh.jpg`; // DUNG_LAI=1: ghép lại bằng ảnh đã vẽ, không gọi Gemini (không tốn phí)
+    const b = THU ? fs.readFileSync(THU) : (process.env.DUNG_LAI && fs.existsSync(cu)) ? fs.readFileSync(cu) : await ve(KEY, model, m.anh); if (!b) continue;
     fs.writeFileSync(`${OUT}${m.id}-${k}-anh.jpg`, b);
     fs.writeFileSync(`${OUT}${m.id}-${k}.jpg`, await ghep(m, await loadImage(b), logo, qr));
     console.log('Đã vẽ', m.id, k);

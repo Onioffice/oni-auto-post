@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       so_pa: { description: 'Số phương án mỗi kênh', default: '2' }
+      dung_lai: { description: 'Ghép lại bằng ảnh đã vẽ (1 = không gọi Gemini)', default: '' }
 permissions: { contents: write, id-token: write }
 jobs:
   ve:
@@ -18,6 +19,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SO_PA: ${{ inputs.so_pa }}
+          DUNG_LAI: ${{ inputs.dung_lai }}
       - run: |
           git config user.name "oni-bot"; git config user.email "bot@onioffice.vn"
           git add demo/mau-sales && git commit -m "Mẫu bài sales AI" && git pull --rebase -q && git push || echo "không đổi"
