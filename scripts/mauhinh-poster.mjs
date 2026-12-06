@@ -45,15 +45,23 @@ async function ve(KEY, model, text) {
   return Buffer.from((p.inlineData || p.inline_data).data, 'base64');
 }
 
-// tìm ô trắng (chỗ dán QR) ở góc phải dưới
+// tìm ô trắng (chỗ dán QR) ở góc phải dưới: tách từng mảng trắng liền nhau, chọn mảng gần vuông nhất (bỏ qua tuyết)
 function oTrang(x, W, H) {
-  const X0 = Math.round(W * 0.7), Y0 = Math.round(H * 0.88), d = x.getImageData(X0, Y0, W - X0, H - Y0).data, w = W - X0;
-  let a = W, b = H, c = 0, e = 0, n = 0;
-  for (let i = 0; i < d.length; i += 4) { if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) { const px = (i / 4) % w + X0, py = Math.floor(i / 4 / w) + Y0; a = Math.min(a, px); b = Math.min(b, py); c = Math.max(c, px); e = Math.max(e, py); n++; } }
-  const o = { x: a, y: b, w: c - a, h: e - b }; return n > 2000 && Math.abs(o.w - o.h) < o.w * 0.35 ? o : null;
+  const X0 = Math.round(W * 0.65), Y0 = Math.round(H * 0.8), w = W - X0, h = H - Y0, d = x.getImageData(X0, Y0, w, h).data, S = 4;
+  const gw = Math.floor(w / S), gh = Math.floor(h / S), g = new Uint8Array(gw * gh), seen = new Uint8Array(gw * gh);
+  for (let y = 0; y < gh; y++) for (let q = 0; q < gw; q++) { const k = ((y * S + 2) * w + q * S + 2) * 4; g[y * gw + q] = d[k] > 240 && d[k + 1] > 240 && d[k + 2] > 240 ? 1 : 0; }
+  let best = null;
+  for (let st = 0; st < g.length; st++) {
+    if (!g[st] || seen[st]) continue;
+    const st2 = [st]; seen[st] = 1; let a = gw, b = gh, c = 0, e = 0, n = 0;
+    while (st2.length) { const v = st2.pop(), vx = v % gw, vy = (v - vx) / gw; n++; a = Math.min(a, vx); b = Math.min(b, vy); c = Math.max(c, vx); e = Math.max(e, vy);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = vx + dx, ny = vy + dy; if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue; const t = ny * gw + nx; if (g[t] && !seen[t]) { seen[t] = 1; st2.push(t); } } }
+    const bw = (c - a + 1) * S, bh = (e - b + 1) * S, fill = n * S * S / (bw * bh);
+    if (bw > W * 0.06 && Math.abs(bw - bh) < bw * 0.25 && fill > 0.8 && (!best || bw * bh > best.w * best.h)) best = { x: X0 + a * S, y: Y0 + b * S, w: bw, h: bh };
+  }
+  return best;
 }
 
-await chuanBi();
 const KEY = process.env.DUNG_LAI ? '' : await khoaGemini(); if (!process.env.DUNG_LAI && !KEY) throw new Error('Thiếu khoá Gemini');
 const model = process.env.DUNG_LAI ? '' : await chonModel(KEY); console.log('Dùng:', model || 'ảnh đã vẽ');
 const logo = await loadImage('assets/ref/logo-nentoi.png'), qr = await loadImage('assets/ref/qr-oni.png');
