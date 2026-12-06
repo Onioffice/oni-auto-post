@@ -47,26 +47,33 @@ async function ve(KEY, model, text) {
 
 // tìm ô trắng (chỗ dán QR) ở góc phải dưới
 function oTrang(x, W, H) {
-  const X0 = Math.round(W * 0.7), Y0 = Math.round(H * 0.82), d = x.getImageData(X0, Y0, W - X0, H - Y0).data, w = W - X0;
+  const X0 = Math.round(W * 0.7), Y0 = Math.round(H * 0.88), d = x.getImageData(X0, Y0, W - X0, H - Y0).data, w = W - X0;
   let a = W, b = H, c = 0, e = 0, n = 0;
   for (let i = 0; i < d.length; i += 4) { if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) { const px = (i / 4) % w + X0, py = Math.floor(i / 4 / w) + Y0; a = Math.min(a, px); b = Math.min(b, py); c = Math.max(c, px); e = Math.max(e, py); n++; } }
-  return n > 2000 ? { x: a, y: b, w: c - a, h: e - b } : null;
+  const o = { x: a, y: b, w: c - a, h: e - b }; return n > 2000 && Math.abs(o.w - o.h) < o.w * 0.35 ? o : null;
 }
 
 await chuanBi();
-const KEY = await khoaGemini(); if (!KEY) throw new Error('Thiếu khoá Gemini');
-const model = await chonModel(KEY); console.log('Dùng:', model);
+const KEY = process.env.DUNG_LAI ? '' : await khoaGemini(); if (!process.env.DUNG_LAI && !KEY) throw new Error('Thiếu khoá Gemini');
+const model = process.env.DUNG_LAI ? '' : await chonModel(KEY); console.log('Dùng:', model || 'ảnh đã vẽ');
 const logo = await loadImage('assets/ref/logo-nentoi.png'), qr = await loadImage('assets/ref/qr-oni.png');
 for (const m of MAU) {
   for (let k = 1; k <= Number(process.env.SO_PA || 2); k++) {
-    const raw = await ve(KEY, model, CHUNG + '\n\nTHIS POST:\n' + m.noi); if (!raw) continue;
+    const cu = `${OUT}${m.id}-${k}-goc.png`;
+    const raw = (process.env.DUNG_LAI && fs.existsSync(cu)) ? fs.readFileSync(cu) : await ve(KEY, model, CHUNG + '\n\nTHIS POST:\n' + m.noi); if (!raw) continue;
     fs.writeFileSync(`${OUT}${m.id}-${k}-goc.png`, raw);
     const img = await loadImage(raw), W = img.width, H = img.height, cv = createCanvas(W, H), x = cv.getContext('2d');
     x.drawImage(img, 0, 0);
-    const lw = W * 0.34, lh = lw * logo.height / logo.width; x.drawImage(logo, W * 0.04, H * 0.025, lw, lh);
+    const lw = W * 0.34, lh = lw * logo.height / logo.width, lx = W * 0.04, ly = H * 0.025;
+    { const c = x.getImageData(Math.round(W * 0.02), Math.round(ly + lh + H * 0.01), 1, 1).data; // xoá chữ logo Gemini tự vẽ (nếu có) bằng màu nền xung quanh
+      x.save(); x.filter = 'blur(18px)'; x.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`; x.fillRect(lx - W * 0.02, ly - H * 0.01, lw + W * 0.05, lh + H * 0.02); x.restore(); }
+    x.drawImage(logo, lx, ly, lw, lh);
     const o = oTrang(x, W, H);
-    if (o && o.w > W * 0.06) { const s = Math.min(o.w, o.h) * 0.86; x.drawImage(qr, o.x + (o.w - s) / 2, o.y + (o.h - s) / 2, s, s); } else console.log('Không thấy ô QR', m.id, k);
-    x.font = `500 ${Math.round(W * 0.014)}px "Be Vietnam Pro"`; x.fillStyle = 'rgba(255,255,255,0.75)'; x.fillText('Hình ảnh minh họa ý tưởng', W * 0.02, H * 0.86);
+    const s = W * 0.12, qx = o && o.w > W * 0.06 ? o.x + (o.w - Math.min(o.w, o.h) * 0.86) / 2 : W - s - W * 0.05, qy = o && o.w > W * 0.06 ? o.y + (o.h - Math.min(o.w, o.h) * 0.86) / 2 : H - s - H * 0.025;
+    const qs = o && o.w > W * 0.06 ? Math.min(o.w, o.h) * 0.86 : s;
+    if (!o) { x.fillStyle = '#fff'; x.beginPath(); x.roundRect(qx - 10, qy - 10, qs + 20, qs + 20, 14); x.fill(); console.log('Không thấy ô QR – tự đặt', m.id, k); }
+    x.drawImage(qr, qx, qy, qs, qs);
+    x.font = `500 ${Math.round(W * 0.014)}px "Be Vietnam Pro"`; x.fillStyle = 'rgba(255,255,255,0.75)'; x.fillText('Hình ảnh minh họa ý tưởng', W * 0.33, H * 0.875);
     fs.writeFileSync(`${OUT}${m.id}-${k}.jpg`, cv.toBuffer('image/jpeg', 92));
     console.log('Đã vẽ', m.id, k, W + 'x' + H);
   }
