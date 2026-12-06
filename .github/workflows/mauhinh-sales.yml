@@ -1,0 +1,23 @@
+name: Vẽ mẫu bài sales AI
+on:
+  workflow_dispatch:
+    inputs:
+      so_pa: { description: 'Số phương án mỗi kênh', default: '2' }
+permissions: { contents: write, id-token: write }
+jobs:
+  ve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/cache@v4
+        with: { path: fonts, key: fonts-bevietnampro-v1 }
+      - run: npm ci
+      - run: node scripts/mauhinh-sales.mjs
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SO_PA: ${{ inputs.so_pa }}
+      - run: |
+          git config user.name "oni-bot"; git config user.email "bot@onioffice.vn"
+          git add demo/mau-sales && git commit -m "Mẫu bài sales AI" && git pull --rebase -q && git push || echo "không đổi"
