@@ -101,9 +101,7 @@ async function ghep(m, anh, lg) {
   x.save(); x.strokeStyle = K.vang; x.lineWidth = 4;
   x.beginPath(); x.moveTo(ax, ay + top); x.arcTo(ax, ay, ax + top, ay, top); x.lineTo(ax + aw - top, ay); x.arcTo(ax + aw, ay, ax + aw, ay + top, top); x.lineTo(ax + aw, ay + ah - 18); x.arcTo(ax + aw, ay + ah, ax + aw - 18, ay + ah, 18); x.lineTo(ax + 18, ay + ah); x.arcTo(ax, ay + ah, ax, ay + ah - 18, 18); x.closePath(); x.stroke(); x.restore();
   // chú thích AI ở góc ảnh
-  x.font = F(500, doc ? 20 : 15); const cap = 'Hình ảnh minh họa ý tưởng'; const cw = x.measureText(cap).width + 20;
-  x.fillStyle = 'rgba(12,26,55,0.55)'; rr(x, ax + aw - cw - 14, ay + ah - (doc ? 44 : 34), cw, doc ? 30 : 24, 8); x.fill();
-  x.fillStyle = '#F3EEE3'; x.fillText(cap, ax + aw - cw - 4, ay + ah - (doc ? 39 : 30));
+  // 07/12: Boss bỏ quy tắc ghi chữ "Hình ảnh minh họa ý tưởng" trên ảnh.
   // logo
   const lx = doc ? 70 : 56, ly = doc ? 70 : 52;
   if (lg) { const h = doc ? 70 : 52, w = lg.width * h / lg.height; x.drawImage(lg, lx, ly, w, h); }

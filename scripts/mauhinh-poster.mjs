@@ -2,7 +2,7 @@
 // (logo trái trên, nhãn đỏ, tiêu đề vàng 3D, ruy băng chữ viết tay, ảnh vòm tràn mép, thẻ giá, dải quyền lợi, linh vật, tuyết, chân hotline).
 // Sau đó máy dán đè LOGO GỐC (file thương hiệu) và QR GỐC để không sai; Claude kiểm chữ/giá từng ảnh trước khi trình Boss.
 import fs from 'node:fs';
-import { createCanvas, loadImage } from '@napi-rs/canvas';
+import { createCanvas, loadImage, Path2D } from '@napi-rs/canvas';
 import { khoaGemini } from './lib.mjs';
 import { chuanBi } from './khung.mjs';
 import { muaHomNay, apXuHuong, MASCOT } from './mua.mjs';
@@ -23,9 +23,9 @@ Image 3 is ${MASCOT_TA}: place it bottom-left, waving, overlapping the photo. Re
 Do not draw any logo, brand name or signage text anywhere else (no wall logos, no 'Oni Office' text in the photo).
 Background stays deep navy velvet whatever the season (brand rule). Accent colours: gold, cream${MUA_NAY.mau === 'red' ? ', festive red' : ''}.
 Portrait 4:5. All Vietnamese text must be spelled EXACTLY as given, with correct diacritics, crisp and legible. Do not add any other text, prices, phone numbers or brand names.
-The TOP 12% of the height, across the FULL width, must be plain empty navy velvet that flows seamlessly into the rest of the background: no text, no label, no pill, no decor, no frame, no border line, no separate panel or bar — we place our logo and the season label there ourselves. The gold headline starts below that band. In the footer leave a plain WHITE rounded square on the far right for our QR code (no QR drawn).
-Footer text: left a gold circle with phone icon, "HOTLINE / ZALO" in gold small caps and below it "0932 668 642" big white bold; right side "onioffice.vn" and "sales@onioffice.vn" in light blue-grey.
-Photo inside the arch: photorealistic young Vietnamese professional, natural face and hands, elegant office with navy velvet and cream tones, dressed with the season decor above. Mark nothing as AI on the image (we add our own small caption).`;
+The TOP 12% of the height, across the FULL width, must be plain empty navy velvet that flows seamlessly into the rest of the background: no text, no label, no pill, no decor, no frame, no border line, no separate panel or bar — we place our logo and the season label there ourselves. The gold headline starts below that band. The BOTTOM 12% of the height, full width, must also be plain empty navy (no text, no icons, no QR, no frame, no line) — we draw the footer ourselves. The mascot, photo and cards must all end ABOVE that band.
+LAYOUT RULES (strict): outer margins 4.5% of the width left and right; the right column cards share one left edge and one right edge; equal vertical gaps between cards (about 1.5% of the height); text inside every card has generous padding, is vertically centred, line spacing about 1.3, never touches a card edge; icon labels in the benefit strip are centred under their icons on one baseline.
+Photo inside the arch: photorealistic young Vietnamese professional, natural face and hands, elegant office with navy velvet and cream tones, dressed with the season decor above.`;
 
 const MAU = [
   { id: 'vpa-tandinh', noi: `Headline (gold 3D, 2 lines if needed): "VĂN PHÒNG ẢO". Ribbon script: "Địa chỉ đẹp tại P. Tân Định".
@@ -71,6 +71,39 @@ function oTrang(x, W, H) {
   return best;
 }
 
+async function dDuoi(buf) { // dải chân 12% phải trống để máy vẽ chân trang
+  const im = await loadImage(buf), W = im.width, H0 = Math.round(im.height * 0.885), H = im.height - H0, c = createCanvas(W, H), x = c.getContext('2d');
+  x.drawImage(im, 0, -H0); const d = x.getImageData(0, 0, W, H).data; let n = 0;
+  for (let i = 0; i < d.length; i += 16) if (0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2] > 150 || Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 90) n++;
+  return n / (d.length / 16);
+}
+const PHONE = new Path2D('M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z');
+function veChan(x, W, H) {
+  const top = H * 0.875, bh = H - top, M = W * 0.045, cy = top + bh / 2;
+  const g = x.createLinearGradient(0, top, 0, H); g.addColorStop(0, '#13234A'); g.addColorStop(1, '#0A1530');
+  x.fillStyle = g; x.fillRect(0, top, W, bh);
+  const lg = x.createLinearGradient(0, 0, W, 0); lg.addColorStop(0, 'rgba(217,180,106,0)'); lg.addColorStop(0.5, '#E8CC8A'); lg.addColorStop(1, 'rgba(217,180,106,0)');
+  x.save(); x.shadowColor = 'rgba(232,204,138,0.7)'; x.shadowBlur = 14; x.fillStyle = lg; x.fillRect(0, top - 2, W, 4); x.restore();
+  // nút gọi vàng
+  const r = bh * 0.27, ix = M + r; const gg = x.createLinearGradient(0, cy - r, 0, cy + r); gg.addColorStop(0, '#F3DDA4'); gg.addColorStop(1, '#B98E45');
+  x.fillStyle = gg; x.beginPath(); x.arc(ix, cy, r, 0, Math.PI * 2); x.fill();
+  x.save(); const sc = r * 1.05 / 24; x.translate(ix - 12 * sc, cy - 12 * sc); x.scale(sc, sc); x.strokeStyle = '#0C1A37'; x.lineWidth = 2.2; x.lineJoin = 'round'; x.stroke(PHONE); x.restore();
+  // hotline
+  const tx = ix + r + W * 0.025, f1 = W * 0.021, f2 = W * 0.046, gap = f1 * 0.55, hTot = f1 + gap + f2 * 0.78;
+  x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+  x.font = `700 ${f1}px "Be Vietnam Pro"`; x.fillStyle = '#E2C27E'; x.letterSpacing = `${f1 * 0.08}px`;
+  x.fillText('HOTLINE / ZALO', tx, cy - hTot / 2 + f1 * 0.8); x.letterSpacing = '0px';
+  x.font = `800 ${f2}px "Be Vietnam Pro"`; x.fillStyle = '#FFFFFF'; x.fillText('0932 668 642', tx, cy + hTot / 2);
+  // QR trên thẻ trắng
+  const qs = bh * 0.7, pad = qs * 0.07, qx = W - M - qs, qy = cy - qs / 2;
+  x.save(); x.shadowColor = 'rgba(0,0,0,0.35)'; x.shadowBlur = 16; x.fillStyle = '#FFFFFF'; x.beginPath(); x.roundRect(qx, qy, qs, qs, qs * 0.1); x.fill(); x.restore();
+  x.drawImage(QR, qx + pad, qy + pad, qs - pad * 2, qs - pad * 2);
+  // web + email, canh phải sát QR
+  const f3 = W * 0.024, rx = qx - W * 0.03, lh = f3 * 1.5;
+  x.textAlign = 'right'; x.font = `500 ${f3}px "Be Vietnam Pro"`; x.fillStyle = '#C3CCE0';
+  x.fillText('onioffice.vn', rx, cy - lh / 2 + f3 * 0.35); x.fillText('sales@onioffice.vn', rx, cy + lh / 2 + f3 * 0.35);
+  x.textAlign = 'left';
+}
 async function dTren(buf) { // tỉ lệ điểm sáng (chữ/trang trí) trong dải trên 11% – logo và nhãn của Oni được dán vào đây
   const im = await loadImage(buf), W = im.width, H = Math.round(im.height * 0.11), c = createCanvas(W, H), x = c.getContext('2d');
   x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, W, H).data; let n = 0;
@@ -80,7 +113,7 @@ async function dTren(buf) { // tỉ lệ điểm sáng (chữ/trang trí) trong 
 const KEY = process.env.DUNG_LAI ? '' : await khoaGemini(); if (!process.env.DUNG_LAI && !KEY) throw new Error('Thiếu khoá Gemini');
 const model = process.env.DUNG_LAI ? '' : await chonModel(KEY); console.log('Dùng:', model || 'ảnh đã vẽ');
 await chuanBi();
-const logo = await loadImage('assets/ref/logo-nentoi.png'), qr = await loadImage('assets/ref/qr-oni.png');
+const logo = await loadImage('assets/ref/logo-nentoi.png'), QR = await loadImage('assets/ref/qr-oni.png');
 for (const m of MAU) {
   for (let k = 1; k <= Number(process.env.SO_PA || 2); k++) {
     const cu = `${OUT}${m.id}-${k}-goc.png`;
@@ -88,7 +121,7 @@ for (const m of MAU) {
     let tot = null; // giữ bản tốt nhất; 3 lần vẫn sai thì đánh dấu CAN-VE-LAI, không đưa vào bài
     for (let lan = 1; !raw && lan <= 3; lan++) { // máy tự kiểm: dải trên cùng phải trống (để logo + nhãn), sai thì vẽ lại tối đa 3 lần
       const r = await ve(KEY, model, CHUNG + '\n\nTHIS POST:\n' + m.noi); if (!r) break;
-      const t = await dTren(r); console.log('Lần', lan, m.id, 'dải trên', (t * 100).toFixed(2) + '%');
+      const t = Math.max(await dTren(r), await dDuoi(r)); console.log('Lần', lan, m.id, 'dải trên/chân', (t * 100).toFixed(2) + '%');
       if (!tot || t < tot.t) tot = { r, t };
       if (t < 0.012) raw = r;
     }
@@ -112,12 +145,7 @@ for (const m of MAU) {
       const tg = x.createLinearGradient(0, py, 0, py + ph); tg.addColorStop(0, '#F6E3B0'); tg.addColorStop(1, '#D9B46A');
       x.fillStyle = MUA_NAY.mau === 'red' ? '#FFF3D6' : tg; x.textBaseline = 'middle'; x.fillText(MUA_NAY.nhan, px + fs_ * 1.1, py + ph / 2 + fs_ * 0.05); x.textBaseline = 'alphabetic';
     }
-    const o = oTrang(x, W, H);
-    const s = W * 0.12, qx = o && o.w > W * 0.06 ? o.x + (o.w - Math.min(o.w, o.h) * 0.86) / 2 : W - s - W * 0.05, qy = o && o.w > W * 0.06 ? o.y + (o.h - Math.min(o.w, o.h) * 0.86) / 2 : H - s - H * 0.025;
-    const qs = o && o.w > W * 0.06 ? Math.min(o.w, o.h) * 0.86 : s;
-    if (!o) { x.fillStyle = '#fff'; x.beginPath(); x.roundRect(qx - 10, qy - 10, qs + 20, qs + 20, 14); x.fill(); console.log('Không thấy ô QR – tự đặt', m.id, k); }
-    x.drawImage(qr, qx, qy, qs, qs);
-    x.font = `500 ${Math.round(W * 0.014)}px "Be Vietnam Pro"`; x.fillStyle = 'rgba(255,255,255,0.75)'; x.fillText('Hình ảnh minh họa ý tưởng', W * 0.33, H * 0.875);
+    veChan(x, W, H); // chân trang do máy vẽ: canh lề, giãn dòng giống nhau mọi ảnh; KHÔNG ghi chữ 'Hình ảnh minh họa ý tưởng' (Boss 07/12)
     fs.writeFileSync(`${OUT}${m.id}-${k}.jpg`, cv.toBuffer('image/jpeg', 92));
     console.log('Đã vẽ', m.id, k, W + 'x' + H);
   }

@@ -96,7 +96,7 @@ async function ghep(m, anh, logo, qr) {
   x.save(); x.beginPath(); x.moveTo(ax, ay); x.lineTo(ax + aw - ah / 2, ay); x.arc(ax + aw - ah / 2, ay + ah / 2, ah / 2, -Math.PI / 2, Math.PI / 2); x.lineTo(ax, ay + ah); x.closePath();
   x.clip(); cover(x, anh, ax, ay, aw, ah, 0.7); x.restore();
   x.strokeStyle = K.vang; x.lineWidth = 6; x.beginPath(); x.moveTo(ax, ay); x.lineTo(ax + aw - ah / 2, ay); x.arc(ax + aw - ah / 2, ay + ah / 2, ah / 2, -Math.PI / 2, Math.PI / 2); x.lineTo(ax, ay + ah); x.stroke();
-  x.font = F(500, 17); const cap = 'Hình ảnh minh họa ý tưởng'; x.fillStyle = 'rgba(12,26,55,0.6)'; rr(x, 20, ay + ah - 40, x.measureText(cap).width + 20, 28, 8); x.fill(); x.fillStyle = '#F6F1E6'; x.fillText(cap, 30, ay + ah - 35);
+  // 07/12: Boss bỏ quy tắc ghi chữ minh họa trên ảnh.
   // cột phải: thẻ thông tin
   const cx0 = 520, cw = W - cx0 - 44;
   const the = (y, h, fill = K.kem2) => { x.fillStyle = fill; rr(x, cx0, y, cw, h, 22); x.fill(); x.strokeStyle = K.vang; x.lineWidth = 3; x.stroke(); };
