@@ -28,7 +28,7 @@ LAYOUT (strict, 4:3 canvas, use the whole canvas):
 - Margins: 5% left and right, 3% top and bottom. Nothing touches or crosses an edge. No outer frame or border around the canvas.
 - Top 25%: headline centred (gold 3D, one line), then the ribbon centred under it with a clear gap.
 - Below (from 30% to 97% of the height): arch photo on the LEFT (from 5% to 47% of the width), right column cards from 52% to 95% of the width. All right column cards share exactly the same left and right edges, equal vertical gaps (2.5% of the height), generous inner padding, text vertically centred, line spacing 1.3, never touching a card edge, same font size for the same kind of text. The last card ends at 97% of the height.
-All Vietnamese text EXACTLY as given, correct diacritics, crisp. No other text. No signage or brand text inside the photo.
+All Vietnamese text EXACTLY as given, correct diacritics, crisp. No other text anywhere. Inside the photo the walls and objects carry NO signage, NO logo, NO letters and NO calligraphy (plain walls only).
 Photo inside the arch: photorealistic young Vietnamese professional(s), natural face and hands, elegant office with navy and cream tones, with the season decor.`;
 
 const MAU = [
@@ -65,7 +65,7 @@ function veDai(x, m) {
   x.fillStyle = tg; x.beginPath(); x.roundRect(tx, ty, tw, th, th / 2); x.fill();
   x.fillStyle = '#0C1A37'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(m.tab, tx + tw / 2, ty + th / 2 + 2);
   // 4 ô đều nhau: biểu tượng trên, 2 dòng chữ dưới, cùng đường chân
-  const n = m.loi.length, cellw = cw / n, ic = 86, lf = 34, lh = lf * 1.32, blockH = ic + 26 + lh * 2, by = top + (ch - blockH) / 2 + 10;
+  const n = m.loi.length, cellw = cw / n, ic = 86, lf = 31, lh = lf * 1.32, blockH = ic + 26 + lh * 2, by = top + (ch - blockH) / 2 + 10;
   m.loi.forEach(([k, l1, l2], i) => {
     const mx = cx0 + cellw * i + cellw / 2;
     if (i) { x.strokeStyle = 'rgba(201,164,92,0.55)'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx0 + cellw * i, top + 40); x.lineTo(cx0 + cellw * i, bot - 34); x.stroke(); }
