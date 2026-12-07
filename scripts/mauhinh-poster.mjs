@@ -19,19 +19,20 @@ const NHAN = MUA_NAY.mau === 'red' ? 'red pill label with gold border' : 'deep n
 const CHUNG = `You are a senior Vietnamese social-media ad designer for Oni Office (premium serviced offices, Ho Chi Minh City).
 Images 1 and 2 are OUR OWN approved posts: copy ONLY their layout grid, depth and richness — deep navy velvet background with a soft central glow, gold 3D headline, ${NHAN}, cream ribbon banner with script text, big arch photo bleeding off the left edge with gold frame, cream info cards with gold borders, benefit icon strip, footer bar.
 Do NOT copy their Christmas decorations unless the season below is Christmas. SEASON DECOR for this post: ${MUA_NAY.trangtri}
-Image 3 is ${MASCOT_TA}: place it bottom-left, waving, overlapping the photo.
+Image 3 is ${MASCOT_TA}: place it bottom-left, waving, overlapping the photo. Reproduce it EXACTLY: a round cream plush blob with no ears, no horns, no animal features — never turn it into a zodiac animal or any other creature; its vest logo stays exactly as in image 3.
+Do not draw any logo, brand name or signage text anywhere else (no wall logos, no 'Oni Office' text in the photo).
 Background stays deep navy velvet whatever the season (brand rule). Accent colours: gold, cream${MUA_NAY.mau === 'red' ? ', festive red' : ''}.
 Portrait 4:5. All Vietnamese text must be spelled EXACTLY as given, with correct diacritics, crisp and legible. Do not add any other text, prices, phone numbers or brand names.
-Leave the TOP-LEFT logo area (about 36% width × 9% height) as plain empty navy — we place our logo there. Nothing may touch that area: the pill label must sit fully BELOW it (pill top edge at least 11% of the height from the top) or to its right, never overlapping it. In the footer leave a plain WHITE rounded square on the far right for our QR code (no QR drawn).
+The TOP 12% of the height, across the FULL width, must be plain empty navy velvet: no text, no label, no pill, no decor — we place our logo and the season label there ourselves. The gold headline starts below that band. In the footer leave a plain WHITE rounded square on the far right for our QR code (no QR drawn).
 Footer text: left a gold circle with phone icon, "HOTLINE / ZALO" in gold small caps and below it "0932 668 642" big white bold; right side "onioffice.vn" and "sales@onioffice.vn" in light blue-grey.
 Photo inside the arch: photorealistic young Vietnamese professional, natural face and hands, elegant office with navy velvet and cream tones, dressed with the season decor above. Mark nothing as AI on the image (we add our own small caption).`;
 
 const MAU = [
-  { id: 'vpa-tandinh', noi: `Pill label: "${MUA_NAY.nhan}". Headline (gold 3D, 2 lines if needed): "VĂN PHÒNG ẢO". Ribbon script: "Địa chỉ đẹp tại P. Tân Định".
+  { id: 'vpa-tandinh', noi: `Headline (gold 3D, 2 lines if needed): "VĂN PHÒNG ẢO". Ribbon script: "Địa chỉ đẹp tại P. Tân Định".
 Right column cards top→bottom: address card with pin icon "01 Nguyễn Văn Nguyễn, Phường Tân Định, TP.HCM"; offer bar "Gói Start | 🎁 Tặng thêm 3 tháng"; price card with tab "Giá thuê", big navy "540.000" + gold "đ/tháng", small "Chưa VAT · 594.000đ gồm VAT"; two-cell card "Hợp đồng 12 tháng trả 1 lần" | "Không cần đặt cọc".
 Benefit strip with tab "Quyền lợi gói Start": 4 icons "Địa chỉ đăng ký kinh doanh", "Lễ tân, khu tiếp khách", "Nhận thư, bưu phẩm", "Phòng họp 2 giờ/tháng".
 Arch photo: a smiling young Vietnamese businesswoman in a navy blazer at a cream-and-navy reception lounge, with the season decor.` },
-  { id: 'vpr-govap', noi: `Pill label: "${MUA_NAY.nhan}". Headline (gold 3D): "VĂN PHÒNG RIÊNG". Ribbon script: "Không gian riêng tại P. Gò Vấp".
+  { id: 'vpr-govap', noi: `Headline (gold 3D): "VĂN PHÒNG RIÊNG". Ribbon script: "Không gian riêng tại P. Gò Vấp".
 Right column cards: address card "70 Đường số 8, KDC CityLand Park Hills, Phường Gò Vấp"; offer bar "Phòng riêng | Từ 30 m²"; price card with tab "Giá thuê", big navy "Liên hệ Oni", small "Nhận báo giá tốt · xem phòng trong tuần"; two-cell card "Tòa nhà có bảo vệ" | "Xuất hóa đơn VAT".
 Benefit strip with tab "Phòng riêng có gì": 4 icons "Cửa sổ, ban công đón nắng", "Đặt địa chỉ trụ sở công ty", "Hỗ trợ setup bàn ghế", "Không gian riêng tư".
 Arch photo: a bright private office for 4 people with oak desks, navy velvet chairs, big window with city view, a young Vietnamese team of two working happily, with the season decor.` },
@@ -72,6 +73,7 @@ function oTrang(x, W, H) {
 
 const KEY = process.env.DUNG_LAI ? '' : await khoaGemini(); if (!process.env.DUNG_LAI && !KEY) throw new Error('Thiếu khoá Gemini');
 const model = process.env.DUNG_LAI ? '' : await chonModel(KEY); console.log('Dùng:', model || 'ảnh đã vẽ');
+await chuanBi();
 const logo = await loadImage('assets/ref/logo-nentoi.png'), qr = await loadImage('assets/ref/qr-oni.png');
 for (const m of MAU) {
   for (let k = 1; k <= Number(process.env.SO_PA || 2); k++) {
@@ -84,6 +86,17 @@ for (const m of MAU) {
     { const c = x.getImageData(Math.round(W * 0.02), Math.round(ly + lh + H * 0.01), 1, 1).data; // xoá chữ logo Gemini tự vẽ (nếu có) bằng màu nền xung quanh
       x.save(); x.filter = 'blur(18px)'; x.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`; x.fillRect(lx - W * 0.02, ly - H * 0.01, lw + W * 0.05, lh + H * 0.02); x.restore(); }
     x.drawImage(logo, lx, ly, lw, lh);
+    { // nhãn mùa do máy vẽ, cùng hàng với logo (bên phải) – không bao giờ đè logo
+      const fs_ = Math.round(W * 0.03); x.font = `800 ${fs_}px "Be Vietnam Pro"`;
+      const tw = x.measureText(MUA_NAY.nhan).width, pw = tw + fs_ * 2.2, ph = fs_ * 2.1, px = W * 0.95 - pw, py = ly + lh / 2 - ph / 2;
+      const g = x.createLinearGradient(0, py, 0, py + ph);
+      if (MUA_NAY.mau === 'red') { g.addColorStop(0, '#C8282E'); g.addColorStop(1, '#8E1418'); } else { g.addColorStop(0, '#17284F'); g.addColorStop(1, '#0C1A37'); }
+      x.save(); x.shadowColor = 'rgba(0,0,0,0.45)'; x.shadowBlur = 18; x.shadowOffsetY = 6;
+      x.fillStyle = g; x.beginPath(); x.roundRect(px, py, pw, ph, ph / 2); x.fill(); x.restore();
+      x.lineWidth = Math.max(3, W * 0.0025); x.strokeStyle = '#D9B46A'; x.beginPath(); x.roundRect(px, py, pw, ph, ph / 2); x.stroke();
+      const tg = x.createLinearGradient(0, py, 0, py + ph); tg.addColorStop(0, '#F6E3B0'); tg.addColorStop(1, '#D9B46A');
+      x.fillStyle = MUA_NAY.mau === 'red' ? '#FFF3D6' : tg; x.textBaseline = 'middle'; x.fillText(MUA_NAY.nhan, px + fs_ * 1.1, py + ph / 2 + fs_ * 0.05); x.textBaseline = 'alphabetic';
+    }
     const o = oTrang(x, W, H);
     const s = W * 0.12, qx = o && o.w > W * 0.06 ? o.x + (o.w - Math.min(o.w, o.h) * 0.86) / 2 : W - s - W * 0.05, qy = o && o.w > W * 0.06 ? o.y + (o.h - Math.min(o.w, o.h) * 0.86) / 2 : H - s - H * 0.025;
     const qs = o && o.w > W * 0.06 ? Math.min(o.w, o.h) * 0.86 : s;
