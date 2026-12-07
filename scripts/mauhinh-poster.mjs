@@ -18,7 +18,7 @@ const NHAN = MUA_NAY.mau === 'red' ? 'red pill label with gold border' : 'deep n
 
 const CHUNG = `You are a senior Vietnamese social-media ad designer for Oni Office (premium serviced offices, Ho Chi Minh City).
 Images 1 and 2 are OUR OWN approved posts: copy ONLY their layout grid, depth and richness — deep navy velvet background with a soft central glow, gold 3D headline, ${NHAN}, cream ribbon banner with script text, big arch photo bleeding off the left edge with gold frame, cream info cards with gold borders, benefit icon strip, footer bar.
-Do NOT copy their Christmas decorations unless the season below is Christmas. SEASON DECOR for this post: ${MUA_NAY.trangtri}
+Do NOT copy their Christmas decorations unless the season below is Christmas${MUA_NAY.mascot === 'noel' ? '' : ' (this post is NOT Christmas: no snow, no Christmas trees, no Santa items anywhere)'}. SEASON DECOR for this post: ${MUA_NAY.trangtri}
 Image 3 is ${MASCOT_TA}: place it bottom-left, waving, overlapping the photo. Reproduce it EXACTLY: a round cream plush blob with no ears, no horns, no animal features — never turn it into a zodiac animal or any other creature; its vest logo stays exactly as in image 3.
 Do not draw any logo, brand name or signage text anywhere else (no wall logos, no 'Oni Office' text in the photo).
 Background stays deep navy velvet whatever the season (brand rule). Accent colours: gold, cream${MUA_NAY.mau === 'red' ? ', festive red' : ''}.
@@ -71,6 +71,12 @@ function oTrang(x, W, H) {
   return best;
 }
 
+async function dTren(buf) { // tỉ lệ điểm sáng (chữ/trang trí) trong dải trên 11% – logo và nhãn của Oni được dán vào đây
+  const im = await loadImage(buf), W = im.width, H = Math.round(im.height * 0.11), c = createCanvas(W, H), x = c.getContext('2d');
+  x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, W, H).data; let n = 0;
+  for (let i = 0; i < d.length; i += 16) if (0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2] > 150) n++;
+  return n / (d.length / 16);
+}
 const KEY = process.env.DUNG_LAI ? '' : await khoaGemini(); if (!process.env.DUNG_LAI && !KEY) throw new Error('Thiếu khoá Gemini');
 const model = process.env.DUNG_LAI ? '' : await chonModel(KEY); console.log('Dùng:', model || 'ảnh đã vẽ');
 await chuanBi();
@@ -78,7 +84,13 @@ const logo = await loadImage('assets/ref/logo-nentoi.png'), qr = await loadImage
 for (const m of MAU) {
   for (let k = 1; k <= Number(process.env.SO_PA || 2); k++) {
     const cu = `${OUT}${m.id}-${k}-goc.png`;
-    const raw = (process.env.DUNG_LAI && fs.existsSync(cu)) ? fs.readFileSync(cu) : await ve(KEY, model, CHUNG + '\n\nTHIS POST:\n' + m.noi); if (!raw) continue;
+    let raw = (process.env.DUNG_LAI && fs.existsSync(cu)) ? fs.readFileSync(cu) : null;
+    for (let lan = 1; !raw && lan <= 3; lan++) { // máy tự kiểm: dải trên cùng phải trống (để logo + nhãn), sai thì vẽ lại tối đa 3 lần
+      const r = await ve(KEY, model, CHUNG + '\n\nTHIS POST:\n' + m.noi); if (!r) break;
+      const t = await dTren(r); console.log('Lần', lan, m.id, 'dải trên sáng', (t * 100).toFixed(2) + '%');
+      if (t < 0.012 || lan === 3) raw = r;
+    }
+    if (!raw) continue;
     fs.writeFileSync(`${OUT}${m.id}-${k}-goc.png`, raw);
     const img = await loadImage(raw), W = img.width, H = img.height, cv = createCanvas(W, H), x = cv.getContext('2d');
     x.drawImage(img, 0, 0);
