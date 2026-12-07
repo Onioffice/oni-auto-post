@@ -22,7 +22,7 @@ Do NOT copy their Christmas decorations unless the season below is Christmas. SE
 Image 3 is ${MASCOT_TA}: place it bottom-left, waving, overlapping the photo.
 Background stays deep navy velvet whatever the season (brand rule). Accent colours: gold, cream${MUA_NAY.mau === 'red' ? ', festive red' : ''}.
 Portrait 4:5. All Vietnamese text must be spelled EXACTLY as given, with correct diacritics, crisp and legible. Do not add any other text, prices, phone numbers or brand names.
-Leave the TOP-LEFT logo area (about 36% width × 9% height) as plain empty navy — we place our logo there. In the footer leave a plain WHITE rounded square on the far right for our QR code (no QR drawn).
+Leave the TOP-LEFT logo area (about 36% width × 9% height) as plain empty navy — we place our logo there. Nothing may touch that area: the pill label must sit fully BELOW it (pill top edge at least 11% of the height from the top) or to its right, never overlapping it. In the footer leave a plain WHITE rounded square on the far right for our QR code (no QR drawn).
 Footer text: left a gold circle with phone icon, "HOTLINE / ZALO" in gold small caps and below it "0932 668 642" big white bold; right side "onioffice.vn" and "sales@onioffice.vn" in light blue-grey.
 Photo inside the arch: photorealistic young Vietnamese professional, natural face and hands, elegant office with navy velvet and cream tones, dressed with the season decor above. Mark nothing as AI on the image (we add our own small caption).`;
 
