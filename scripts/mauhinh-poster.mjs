@@ -53,10 +53,10 @@ const ICON = { // nét lucide 24x24
   khoa: 'M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 10 0v4',
 };
 const Y0 = HEAD + ART; // dải dưới của thân: máy phủ nền rồi vẽ dải quyền lợi + linh vật
-function veDai(x, m) {
+function veDai(x, m, trai) {
   const g = x.createLinearGradient(0, Y0 - 30, 0, HEAD + BODY); g.addColorStop(0, 'rgba(12,26,55,0)'); g.addColorStop(30 / (DAI + 30), '#0C1A37'); g.addColorStop(1, '#0A1530');
   x.fillStyle = g; x.fillRect(0, Y0 - 30, W, DAI + 30);
-  const cx0 = W * 0.325, cx1 = W * 0.95, top = Y0 + 70, bot = HEAD + BODY - 46, cw = cx1 - cx0, ch = bot - top;
+  const cx0 = Math.max(W * 0.31, trai + 28), cx1 = W * 0.95, top = Y0 + 70, bot = HEAD + BODY - 46, cw = cx1 - cx0, ch = bot - top;
   x.save(); x.shadowColor = 'rgba(0,0,0,0.4)'; x.shadowBlur = 24; x.shadowOffsetY = 8; x.fillStyle = '#F7F1E4'; x.beginPath(); x.roundRect(cx0, top, cw, ch, 26); x.fill(); x.restore();
   x.lineWidth = 4; x.strokeStyle = '#D2AE68'; x.beginPath(); x.roundRect(cx0, top, cw, ch, 26); x.stroke();
   // tab tiêu đề
@@ -65,7 +65,10 @@ function veDai(x, m) {
   x.fillStyle = tg; x.beginPath(); x.roundRect(tx, ty, tw, th, th / 2); x.fill();
   x.fillStyle = '#0C1A37'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(m.tab, tx + tw / 2, ty + th / 2 + 2);
   // 4 ô đều nhau: biểu tượng trên, 2 dòng chữ dưới, cùng đường chân
-  const n = m.loi.length, cellw = cw / n, ic = 86, lf = 31, lh = lf * 1.32, blockH = ic + 26 + lh * 2, by = top + (ch - blockH) / 2 + 10;
+  const n = m.loi.length, cellw = cw / n, ic = 86;
+  let lf = 32; x.font = `600 ${lf}px "Be Vietnam Pro"`; // co chữ cho vừa ô, chừa 28px mỗi bên
+  while (lf > 24 && Math.max(...m.loi.flatMap(([, a, b]) => [x.measureText(a).width, x.measureText(b).width])) > cellw - 56) { lf--; x.font = `600 ${lf}px "Be Vietnam Pro"`; }
+  const lh = lf * 1.32, blockH = ic + 26 + lh * 2, by = top + (ch - blockH) / 2 + 10;
   m.loi.forEach(([k, l1, l2], i) => {
     const mx = cx0 + cellw * i + cellw / 2;
     if (i) { x.strokeStyle = 'rgba(201,164,92,0.55)'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx0 + cellw * i, top + 40); x.lineTo(cx0 + cellw * i, bot - 34); x.stroke(); }
@@ -147,9 +150,9 @@ for (const m of MAU) {
     const lw = W * 0.33, lh = lw * logo.height / logo.width, lx = W * 0.05, ly = (HEAD - lh) / 2;
     x.drawImage(logo, lx, ly, lw, lh);
     veNhan(x, ly + lh / 2);
-    veDai(x, m);
     // linh vật thật, góc trái dưới, đứng trên vạch chân trang
     const mh = BODY * 0.26, mw = mh * MASCOT.width / MASCOT.height;
+    veDai(x, m, W * 0.035 + mw);
     x.save(); x.shadowColor = 'rgba(0,0,0,0.45)'; x.shadowBlur = 30; x.shadowOffsetY = 10; x.drawImage(MASCOT, W * 0.035, HEAD + BODY - mh + 6, mw, mh); x.restore();
     veChan(x);
     fs.writeFileSync(`${OUT}${m.id}-${k}.jpg`, cv.toBuffer('image/jpeg', 92));
