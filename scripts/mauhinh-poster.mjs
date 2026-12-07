@@ -74,7 +74,7 @@ function oTrang(x, W, H) {
 async function dTren(buf) { // tỉ lệ điểm sáng (chữ/trang trí) trong dải trên 11% – logo và nhãn của Oni được dán vào đây
   const im = await loadImage(buf), W = im.width, H = Math.round(im.height * 0.11), c = createCanvas(W, H), x = c.getContext('2d');
   x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, W, H).data; let n = 0;
-  for (let i = 0; i < d.length; i += 16) if (0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2] > 150) n++;
+  for (let i = 0; i < d.length; i += 16) if (0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2] > 150 || Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 90) n++; // chữ sáng hoặc nhãn màu (đỏ)
   return n / (d.length / 16);
 }
 const KEY = process.env.DUNG_LAI ? '' : await khoaGemini(); if (!process.env.DUNG_LAI && !KEY) throw new Error('Thiếu khoá Gemini');
@@ -85,11 +85,14 @@ for (const m of MAU) {
   for (let k = 1; k <= Number(process.env.SO_PA || 2); k++) {
     const cu = `${OUT}${m.id}-${k}-goc.png`;
     let raw = (process.env.DUNG_LAI && fs.existsSync(cu)) ? fs.readFileSync(cu) : null;
+    let tot = null; // giữ bản tốt nhất; 3 lần vẫn sai thì đánh dấu CAN-VE-LAI, không đưa vào bài
     for (let lan = 1; !raw && lan <= 3; lan++) { // máy tự kiểm: dải trên cùng phải trống (để logo + nhãn), sai thì vẽ lại tối đa 3 lần
       const r = await ve(KEY, model, CHUNG + '\n\nTHIS POST:\n' + m.noi); if (!r) break;
-      const t = await dTren(r); console.log('Lần', lan, m.id, 'dải trên sáng', (t * 100).toFixed(2) + '%');
-      if (t < 0.012 || lan === 3) raw = r;
+      const t = await dTren(r); console.log('Lần', lan, m.id, 'dải trên', (t * 100).toFixed(2) + '%');
+      if (!tot || t < tot.t) tot = { r, t };
+      if (t < 0.012) raw = r;
     }
+    if (!raw && tot) { raw = tot.r; console.log('CAN-VE-LAI', m.id, 'dải logo chưa sạch – không dùng đăng bài'); fs.writeFileSync(`${OUT}${m.id}-${k}.CAN-VE-LAI`, String(tot.t)); }
     if (!raw) continue;
     fs.writeFileSync(`${OUT}${m.id}-${k}-goc.png`, raw);
     const img = await loadImage(raw), W = img.width, H = img.height, cv = createCanvas(W, H), x = cv.getContext('2d');
