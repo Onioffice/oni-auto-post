@@ -27,24 +27,61 @@ Background: deep navy velvet edge to edge (brand rule), plain near the top and b
 LAYOUT (strict, square canvas):
 - Margins: 5% of the width on left and right, 3% top, 3% bottom. Nothing touches or crosses an edge.
 - Top 22%: headline centred (gold 3D, one line), then the ribbon centred under it with a clear gap.
-- Middle: arch photo on the LEFT (from 5% to 48% of the width), right column cards from 52% to 95% of the width. Right column cards all share exactly the same left and right edges, with equal vertical gaps (2% of the height). Cards keep generous inner padding; text is vertically centred, line spacing 1.3, never touches a card edge; same font sizes for the same kind of text.
-- Bottom 24%: benefit strip from 30% to 95% of the width, 4 equal cells, icon centred above a 2-line label, all labels on one baseline.
-- Keep the BOTTOM-LEFT corner (left 27% × bottom 30%) free of cards and text: our mascot goes there (the photo may continue behind it).
+- Middle (from 24% to 70% of the height): arch photo on the LEFT (from 5% to 48% of the width), right column cards from 52% to 95% of the width. Right column cards all share exactly the same left and right edges, with equal vertical gaps (2% of the height). Cards keep generous inner padding; text is vertically centred, line spacing 1.3, never touches a card edge; same font sizes for the same kind of text.
+- The photo arch and ALL cards must END at 70% of the height. The BOTTOM 30% must be plain navy velvet with only a soft glow — no cards, no icons, no text, no lines (we place the mascot and the benefit strip there).
 All Vietnamese text EXACTLY as given, correct diacritics, crisp. No other text. No signage or brand text inside the photo.
 Photo inside the arch: photorealistic young Vietnamese professional(s), natural face and hands, elegant office with navy and cream tones, with the season decor.`;
 
 const MAU = [
-  { id: 'vpa-tandinh', noi: `Headline: "VĂN PHÒNG ẢO". Ribbon script: "Địa chỉ đẹp tại P. Tân Định".
+  { id: 'vpa-tandinh', tab: 'Quyền lợi gói Start', loi: [['pin', 'Địa chỉ đăng ký', 'kinh doanh'], ['letan', 'Lễ tân,', 'khu tiếp khách'], ['thu', 'Nhận thư,', 'bưu phẩm'], ['hop', 'Phòng họp', '2 giờ/tháng']], noi: `Headline: "VĂN PHÒNG ẢO". Ribbon script: "Địa chỉ đẹp tại P. Tân Định".
 Right column cards top→bottom: address card with pin icon "01 Nguyễn Văn Nguyễn, Phường Tân Định, TP.HCM"; offer bar "Gói Start | 🎁 Tặng thêm 3 tháng"; price card with tab "Giá thuê", big navy "540.000" + gold "đ/tháng", small "Chưa VAT · 594.000đ gồm VAT"; two-cell card "Hợp đồng 12 tháng trả 1 lần" | "Không cần đặt cọc".
-Benefit strip with tab "Quyền lợi gói Start": 4 icons "Địa chỉ đăng ký kinh doanh", "Lễ tân, khu tiếp khách", "Nhận thư, bưu phẩm", "Phòng họp 2 giờ/tháng".
 Arch photo: a smiling young Vietnamese businesswoman in a navy blazer at a cream-and-navy reception lounge, with the season decor.` },
-  { id: 'vpr-govap', noi: `Headline: "VĂN PHÒNG RIÊNG". Ribbon script: "Không gian riêng tại P. Gò Vấp".
+  { id: 'vpr-govap', tab: 'Phòng riêng có gì', loi: [['nang', 'Cửa sổ, ban công', 'đón nắng'], ['toanha', 'Đặt địa chỉ', 'trụ sở công ty'], ['ghe', 'Hỗ trợ setup', 'bàn ghế'], ['khoa', 'Không gian', 'riêng tư']], noi: `Headline: "VĂN PHÒNG RIÊNG". Ribbon script: "Không gian riêng tại P. Gò Vấp".
 Right column cards: address card "70 Đường số 8, KDC CityLand Park Hills, Phường Gò Vấp"; offer bar "Phòng riêng | Từ 30 m²"; price card with tab "Giá thuê", big navy "Liên hệ Oni", small "Nhận báo giá tốt · xem phòng trong tuần"; two-cell card "Tòa nhà có bảo vệ" | "Xuất hóa đơn VAT".
-Benefit strip with tab "Phòng riêng có gì": 4 icons "Cửa sổ, ban công đón nắng", "Đặt địa chỉ trụ sở công ty", "Hỗ trợ setup bàn ghế", "Không gian riêng tư".
 Arch photo: a bright private office for 4 people with oak desks, navy velvet chairs, big window with city view, a young Vietnamese team of two working happily, with the season decor.` },
 ].map((m) => ({ ...m, id: MUA_NAY.id + '-' + m.id }));
 console.log('Mùa:', MUA_NAY.id, '·', MUA_NAY.nhan);
 
+const C = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+const ICON = { // nét lucide 24x24
+  pin: 'M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0' + C(12, 10, 3),
+  letan: C(12, 8, 5) + 'M20 21a8 8 0 0 0-16 0',
+  thu: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm18 3-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7',
+  hop: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2' + C(9, 7, 4) + 'M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+  nang: C(12, 12, 4) + 'M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41',
+  toanha: 'M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18ZM6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4',
+  ghe: 'M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0zM5 18v2M19 18v2',
+  khoa: 'M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 10 0v4',
+};
+const Y0 = HEAD + BODY * 0.715; // dải dưới của thân: máy phủ nền rồi vẽ dải quyền lợi + linh vật
+function veDai(x, m) {
+  const g = x.createLinearGradient(0, Y0 - 40, 0, HEAD + BODY); g.addColorStop(0, 'rgba(12,26,55,0)'); g.addColorStop(40 / (HEAD + BODY - Y0 + 40), 'rgba(12,26,55,0.96)'); g.addColorStop(1, '#0C1A37');
+  x.fillStyle = g; x.fillRect(0, Y0 - 40, W, HEAD + BODY - Y0 + 40);
+  const cx0 = W * 0.325, cx1 = W * 0.95, top = Y0 + 70, bot = HEAD + BODY - 46, cw = cx1 - cx0, ch = bot - top;
+  x.save(); x.shadowColor = 'rgba(0,0,0,0.4)'; x.shadowBlur = 24; x.shadowOffsetY = 8; x.fillStyle = '#F7F1E4'; x.beginPath(); x.roundRect(cx0, top, cw, ch, 26); x.fill(); x.restore();
+  x.lineWidth = 4; x.strokeStyle = '#D2AE68'; x.beginPath(); x.roundRect(cx0, top, cw, ch, 26); x.stroke();
+  // tab tiêu đề
+  const tf = 34; x.font = `700 ${tf}px "Be Vietnam Pro"`; const tw = x.measureText(m.tab).width + 70, th = 62, tx = cx0 + (cw - tw) / 2, ty = top - th / 2;
+  const tg = x.createLinearGradient(0, ty, 0, ty + th); tg.addColorStop(0, '#F3DDA4'); tg.addColorStop(1, '#C9A45C');
+  x.fillStyle = tg; x.beginPath(); x.roundRect(tx, ty, tw, th, th / 2); x.fill();
+  x.fillStyle = '#0C1A37'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(m.tab, tx + tw / 2, ty + th / 2 + 2);
+  // 4 ô đều nhau: biểu tượng trên, 2 dòng chữ dưới, cùng đường chân
+  const n = m.loi.length, cellw = cw / n, ic = 86, lf = 34, lh = lf * 1.32, blockH = ic + 26 + lh * 2, by = top + (ch - blockH) / 2 + 10;
+  m.loi.forEach(([k, l1, l2], i) => {
+    const mx = cx0 + cellw * i + cellw / 2;
+    if (i) { x.strokeStyle = 'rgba(201,164,92,0.55)'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx0 + cellw * i, top + 40); x.lineTo(cx0 + cellw * i, bot - 34); x.stroke(); }
+    x.save(); x.translate(mx - ic / 2, by); x.scale(ic / 24, ic / 24); x.strokeStyle = '#0C1A37'; x.lineWidth = 1.6; x.lineCap = 'round'; x.lineJoin = 'round'; x.stroke(new Path2D(ICON[k])); x.restore();
+    x.font = `600 ${lf}px "Be Vietnam Pro"`; x.fillStyle = '#1B2A4A'; x.textBaseline = 'middle';
+    x.fillText(l1, mx, by + ic + 26 + lh / 2); x.fillText(l2, mx, by + ic + 26 + lh * 1.5);
+  });
+  x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+}
+async function catThe(buf) { // thẻ/ảnh Gemini có tràn qua vạch 71.5% không (điểm màu kem/trắng ngay dưới vạch)
+  const im = await loadImage(buf), c = createCanvas(im.width, im.height), x = c.getContext('2d'); x.drawImage(im, 0, 0);
+  const y = Math.round(im.height * 0.735), d = x.getImageData(Math.round(im.width * 0.05), y, Math.round(im.width * 0.9), Math.round(im.height * 0.03)).data; let n = 0;
+  for (let i = 0; i < d.length; i += 16) if (0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2] > 185) n++;
+  return n / (d.length / 16);
+}
 function veNhan(x, cy) { // nhãn mùa do máy vẽ, canh phải, cùng hàng logo
   const fs_ = Math.round(W * 0.029); x.font = `800 ${fs_}px "Be Vietnam Pro"`;
   const tw = x.measureText(MUA_NAY.nhan).width, pw = tw + fs_ * 2.2, ph = fs_ * 2.1, px = W * 0.95 - pw, py = cy - ph / 2;
@@ -104,7 +141,13 @@ const logo = await loadImage('assets/ref/logo-nentoi.png'), QR = await loadImage
 for (const m of MAU) {
   for (let k = 1; k <= Number(process.env.SO_PA || 2); k++) {
     const cu = `${OUT}${m.id}-${k}-goc.png`;
-    const raw = (process.env.DUNG_LAI && fs.existsSync(cu)) ? fs.readFileSync(cu) : await ve(KEY, model, CHUNG + '\n\nTHIS POST:\n' + m.noi);
+    let raw = (process.env.DUNG_LAI && fs.existsSync(cu)) ? fs.readFileSync(cu) : null, tot = null;
+    for (let lan = 1; !raw && lan <= 3; lan++) { // thẻ tràn xuống dải dưới thì vẽ lại, tối đa 3 lần, giữ bản ít tràn nhất
+      const r = await ve(KEY, model, CHUNG + '\n\nTHIS POST:\n' + m.noi); if (!r) break;
+      const t = await catThe(r); console.log('Lần', lan, m.id, 'tràn', (t * 100).toFixed(2) + '%');
+      if (!tot || t < tot.t) tot = { r, t }; if (t < 0.02) raw = r;
+    }
+    if (!raw && tot) { raw = tot.r; console.log('CAN-XEM', m.id, 'thẻ có thể bị cắt ở dải dưới'); }
     if (!raw) continue;
     fs.writeFileSync(cu, raw);
     const img = await loadImage(raw), cv = createCanvas(W, H), x = cv.getContext('2d');
@@ -117,8 +160,9 @@ for (const m of MAU) {
     const lw = W * 0.33, lh = lw * logo.height / logo.width, lx = W * 0.05, ly = (HEAD - lh) / 2;
     x.drawImage(logo, lx, ly, lw, lh);
     veNhan(x, ly + lh / 2);
+    veDai(x, m);
     // linh vật thật, góc trái dưới, đứng trên vạch chân trang
-    const mh = BODY * 0.31, mw = mh * MASCOT.width / MASCOT.height;
+    const mh = BODY * 0.26, mw = mh * MASCOT.width / MASCOT.height;
     x.save(); x.shadowColor = 'rgba(0,0,0,0.45)'; x.shadowBlur = 30; x.shadowOffsetY = 10; x.drawImage(MASCOT, W * 0.035, HEAD + BODY - mh + 6, mw, mh); x.restore();
     veChan(x);
     fs.writeFileSync(`${OUT}${m.id}-${k}.jpg`, cv.toBuffer('image/jpeg', 92));
