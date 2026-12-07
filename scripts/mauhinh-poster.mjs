@@ -1,6 +1,6 @@
 // 07/12/2026 – Poster bán hàng Oni (Boss duyệt hướng nền navy, trang trí theo mùa/xu hướng – mua.mjs).
 // CẤU TRÚC CỐ ĐỊNH 4:5 (1856x2304) để bố cục, canh lề, giãn dòng luôn đều:
-//   ĐẦU 210px: logo gốc + nhãn mùa (máy vẽ) · THÂN 1856x1856: Gemini vẽ (tiêu đề, ruy băng, ảnh vòm, thẻ giá, dải quyền lợi)
+//   ĐẦU 210px: logo gốc + nhãn mùa (máy vẽ) · THÂN 1856x1392 (4:3): Gemini vẽ tiêu đề, ruy băng, ảnh vòm, thẻ giá · DẢI 464px: quyền lợi + linh vật (máy vẽ)
 //   CHÂN 238px: hotline, web, email, QR gốc (máy vẽ) · LINH VẬT: dán file PNG thật, không cho AI vẽ (AI hay vẽ thành con vật).
 // Không ghi chữ "Hình ảnh minh họa ý tưởng" trên ảnh (Boss 07/12). Claude vẫn xem từng ảnh trước khi trình Boss.
 import fs from 'node:fs';
@@ -16,19 +16,18 @@ const MUA_NAY = apXuHuong(muaHomNay());
 const MASCOT_PNG = { noel: 'assets/ref/mascot-noel.png', tet: 'assets/ref/mascot-tet.png' }[MUA_NAY.mascot]
   || (fs.existsSync('assets/ref/mascot-thuong.png') ? 'assets/ref/mascot-thuong.png' : 'assets/ref/mascot-tet.png');
 const REF = [['assets/ref/post-tandinh.jpg', 'image/jpeg'], ['assets/ref/post-govap.jpg', 'image/jpeg']];
-const W = 1856, HEAD = 210, BODY = 1856, FOOT = 238, H = HEAD + BODY + FOOT;
+const W = 1856, HEAD = 210, ART = 1392, DAI = 464, BODY = ART + DAI, FOOT = 238, H = HEAD + BODY + FOOT; // ART: Gemini vẽ khổ 4:3, DAI: dải quyền lợi + linh vật do máy vẽ
 
 const CHUNG = `You are a senior Vietnamese social-media ad designer for Oni Office (premium serviced offices, Ho Chi Minh City).
-Draw ONLY the SQUARE MIDDLE BODY of a sales poster. Our logo header is added ABOVE it and our contact footer BELOW it, so:
+Draw ONLY the LANDSCAPE 4:3 MIDDLE BODY of a sales poster. Our logo header is added ABOVE it and our contact footer BELOW it, so:
 do NOT draw any logo, brand name, phone number, website, email, QR code, footer bar, season label or pill, and NO mascot or cartoon character.
 Images 1 and 2 are OUR OWN approved posts: learn their richness only — deep navy velvet background with a soft glow, gold 3D headline, cream ribbon banner with script text, big arch photo with thin gold frame, cream info cards with thin gold borders, benefit icon strip.
 Do NOT copy their Christmas decorations${MUA_NAY.mascot === 'noel' ? ' unless they fit the season below' : ' (this post is NOT Christmas: no snow, no Christmas trees, no Santa items)'}. SEASON DECOR: ${MUA_NAY.trangtri}
 Background: deep navy velvet edge to edge (brand rule), plain near the top and bottom edges so it blends into our header and footer. Accent colours: gold, cream${MUA_NAY.mau === 'red' ? ', festive red' : ''}.
-LAYOUT (strict, square canvas):
-- Margins: 5% of the width on left and right, 3% top, 3% bottom. Nothing touches or crosses an edge.
-- Top 22%: headline centred (gold 3D, one line), then the ribbon centred under it with a clear gap.
-- Middle (from 24% to 70% of the height): arch photo on the LEFT (from 5% to 48% of the width), right column cards from 52% to 95% of the width. Right column cards all share exactly the same left and right edges, with equal vertical gaps (2% of the height). Cards keep generous inner padding; text is vertically centred, line spacing 1.3, never touches a card edge; same font sizes for the same kind of text.
-- The photo arch and ALL cards must END at 70% of the height. The BOTTOM 30% must be plain navy velvet with only a soft glow — no cards, no icons, no text, no lines (we place the mascot and the benefit strip there).
+LAYOUT (strict, 4:3 canvas, use the whole canvas):
+- Margins: 5% left and right, 3% top and bottom. Nothing touches or crosses an edge. No outer frame or border around the canvas.
+- Top 25%: headline centred (gold 3D, one line), then the ribbon centred under it with a clear gap.
+- Below (from 30% to 97% of the height): arch photo on the LEFT (from 5% to 47% of the width), right column cards from 52% to 95% of the width. All right column cards share exactly the same left and right edges, equal vertical gaps (2.5% of the height), generous inner padding, text vertically centred, line spacing 1.3, never touching a card edge, same font size for the same kind of text. The last card ends at 97% of the height.
 All Vietnamese text EXACTLY as given, correct diacritics, crisp. No other text. No signage or brand text inside the photo.
 Photo inside the arch: photorealistic young Vietnamese professional(s), natural face and hands, elegant office with navy and cream tones, with the season decor.`;
 
@@ -53,10 +52,10 @@ const ICON = { // nét lucide 24x24
   ghe: 'M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0zM5 18v2M19 18v2',
   khoa: 'M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 10 0v4',
 };
-const Y0 = HEAD + BODY * 0.715; // dải dưới của thân: máy phủ nền rồi vẽ dải quyền lợi + linh vật
+const Y0 = HEAD + ART; // dải dưới của thân: máy phủ nền rồi vẽ dải quyền lợi + linh vật
 function veDai(x, m) {
-  const g = x.createLinearGradient(0, Y0 - 40, 0, HEAD + BODY); g.addColorStop(0, 'rgba(12,26,55,0)'); g.addColorStop(40 / (HEAD + BODY - Y0 + 40), 'rgba(12,26,55,0.96)'); g.addColorStop(1, '#0C1A37');
-  x.fillStyle = g; x.fillRect(0, Y0 - 40, W, HEAD + BODY - Y0 + 40);
+  const g = x.createLinearGradient(0, Y0 - 30, 0, HEAD + BODY); g.addColorStop(0, 'rgba(12,26,55,0)'); g.addColorStop(30 / (DAI + 30), '#0C1A37'); g.addColorStop(1, '#0A1530');
+  x.fillStyle = g; x.fillRect(0, Y0 - 30, W, DAI + 30);
   const cx0 = W * 0.325, cx1 = W * 0.95, top = Y0 + 70, bot = HEAD + BODY - 46, cw = cx1 - cx0, ch = bot - top;
   x.save(); x.shadowColor = 'rgba(0,0,0,0.4)'; x.shadowBlur = 24; x.shadowOffsetY = 8; x.fillStyle = '#F7F1E4'; x.beginPath(); x.roundRect(cx0, top, cw, ch, 26); x.fill(); x.restore();
   x.lineWidth = 4; x.strokeStyle = '#D2AE68'; x.beginPath(); x.roundRect(cx0, top, cw, ch, 26); x.stroke();
@@ -76,12 +75,6 @@ function veDai(x, m) {
   });
   x.textAlign = 'left'; x.textBaseline = 'alphabetic';
 }
-async function catThe(buf) { // thẻ/ảnh Gemini có tràn qua vạch 71.5% không (điểm màu kem/trắng ngay dưới vạch)
-  const im = await loadImage(buf), c = createCanvas(im.width, im.height), x = c.getContext('2d'); x.drawImage(im, 0, 0);
-  const y = Math.round(im.height * 0.735), d = x.getImageData(Math.round(im.width * 0.05), y, Math.round(im.width * 0.9), Math.round(im.height * 0.03)).data; let n = 0;
-  for (let i = 0; i < d.length; i += 16) if (0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2] > 185) n++;
-  return n / (d.length / 16);
-}
 function veNhan(x, cy) { // nhãn mùa do máy vẽ, canh phải, cùng hàng logo
   const fs_ = Math.round(W * 0.029); x.font = `800 ${fs_}px "Be Vietnam Pro"`;
   const tw = x.measureText(MUA_NAY.nhan).width, pw = tw + fs_ * 2.2, ph = fs_ * 2.1, px = W * 0.95 - pw, py = cy - ph / 2;
@@ -100,7 +93,7 @@ async function chonModel(KEY) {
 async function ve(KEY, model, text) {
   const r = await fetch(`${API}/models/${model}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY },
     body: JSON.stringify({ contents: [{ parts: [{ text }, ...REF.map(([p, t]) => ({ inline_data: { mime_type: t, data: b64(p) } }))] }],
-      generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '1:1', imageSize: '2K' } } }) });
+      generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '4:3', imageSize: '2K' } } }) });
   const j = await r.json().catch(() => ({}));
   const p = (j?.candidates?.[0]?.content?.parts || []).find((q) => q.inlineData || q.inline_data);
   if (!p) { console.error('Gemini không vẽ được', r.status, JSON.stringify(j).slice(0, 400)); return null; }
@@ -141,19 +134,13 @@ const logo = await loadImage('assets/ref/logo-nentoi.png'), QR = await loadImage
 for (const m of MAU) {
   for (let k = 1; k <= Number(process.env.SO_PA || 2); k++) {
     const cu = `${OUT}${m.id}-${k}-goc.png`;
-    let raw = (process.env.DUNG_LAI && fs.existsSync(cu)) ? fs.readFileSync(cu) : null, tot = null;
-    for (let lan = 1; !raw && lan <= 3; lan++) { // thẻ tràn xuống dải dưới thì vẽ lại, tối đa 3 lần, giữ bản ít tràn nhất
-      const r = await ve(KEY, model, CHUNG + '\n\nTHIS POST:\n' + m.noi); if (!r) break;
-      const t = await catThe(r); console.log('Lần', lan, m.id, 'tràn', (t * 100).toFixed(2) + '%');
-      if (!tot || t < tot.t) tot = { r, t }; if (t < 0.02) raw = r;
-    }
-    if (!raw && tot) { raw = tot.r; console.log('CAN-XEM', m.id, 'thẻ có thể bị cắt ở dải dưới'); }
+    const raw = (process.env.DUNG_LAI && fs.existsSync(cu)) ? fs.readFileSync(cu) : await ve(KEY, model, CHUNG + '\n\nTHIS POST:\n' + m.noi);
     if (!raw) continue;
     fs.writeFileSync(cu, raw);
     const img = await loadImage(raw), cv = createCanvas(W, H), x = cv.getContext('2d');
     x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
     x.fillStyle = '#0C1A37'; x.fillRect(0, 0, W, H);
-    x.drawImage(img, 0, HEAD, W, BODY);
+    x.drawImage(img, 0, HEAD, W, ART);
     // đầu: nền navy hoà vào thân
     const hg = x.createLinearGradient(0, 0, 0, HEAD + 70); hg.addColorStop(0, '#0A1530'); hg.addColorStop(HEAD / (HEAD + 70), 'rgba(12,26,55,0.92)'); hg.addColorStop(1, 'rgba(12,26,55,0)');
     x.fillStyle = hg; x.fillRect(0, 0, W, HEAD + 70);
