@@ -23,7 +23,7 @@ Image 3 is ${MASCOT_TA}: place it bottom-left, waving, overlapping the photo. Re
 Do not draw any logo, brand name or signage text anywhere else (no wall logos, no 'Oni Office' text in the photo).
 Background stays deep navy velvet whatever the season (brand rule). Accent colours: gold, cream${MUA_NAY.mau === 'red' ? ', festive red' : ''}.
 Portrait 4:5. All Vietnamese text must be spelled EXACTLY as given, with correct diacritics, crisp and legible. Do not add any other text, prices, phone numbers or brand names.
-The TOP 12% of the height, across the FULL width, must be plain empty navy velvet: no text, no label, no pill, no decor — we place our logo and the season label there ourselves. The gold headline starts below that band. In the footer leave a plain WHITE rounded square on the far right for our QR code (no QR drawn).
+The TOP 12% of the height, across the FULL width, must be plain empty navy velvet that flows seamlessly into the rest of the background: no text, no label, no pill, no decor, no frame, no border line, no separate panel or bar — we place our logo and the season label there ourselves. The gold headline starts below that band. In the footer leave a plain WHITE rounded square on the far right for our QR code (no QR drawn).
 Footer text: left a gold circle with phone icon, "HOTLINE / ZALO" in gold small caps and below it "0932 668 642" big white bold; right side "onioffice.vn" and "sales@onioffice.vn" in light blue-grey.
 Photo inside the arch: photorealistic young Vietnamese professional, natural face and hands, elegant office with navy velvet and cream tones, dressed with the season decor above. Mark nothing as AI on the image (we add our own small caption).`;
 
@@ -98,8 +98,8 @@ for (const m of MAU) {
     const img = await loadImage(raw), W = img.width, H = img.height, cv = createCanvas(W, H), x = cv.getContext('2d');
     x.drawImage(img, 0, 0);
     const lw = W * 0.34, lh = lw * logo.height / logo.width, lx = W * 0.04, ly = H * 0.025;
-    { const c = x.getImageData(Math.round(W * 0.02), Math.round(ly + lh + H * 0.01), 1, 1).data; // xoá chữ logo Gemini tự vẽ (nếu có) bằng màu nền xung quanh
-      x.save(); x.filter = 'blur(18px)'; x.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`; x.fillRect(lx - W * 0.02, ly - H * 0.01, lw + W * 0.05, lh + H * 0.02); x.restore(); }
+    // 07/12: bỏ miếng vá làm mờ quanh logo (Boss thấy ô mờ). Dải trên đã được máy kiểm là trống nên dán logo thẳng lên nền navy của ảnh.
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
     x.drawImage(logo, lx, ly, lw, lh);
     { // nhãn mùa do máy vẽ, cùng hàng với logo (bên phải) – không bao giờ đè logo
       const fs_ = Math.round(W * 0.03); x.font = `800 ${fs_}px "Be Vietnam Pro"`;
