@@ -1,34 +1,42 @@
-// 07/12/2026 – Poster bán hàng do Gemini dựng TRỌN bố cục, học theo đúng các bài Giáng sinh 2026 Boss đã đăng
+// 07/12/2026 – Poster bán hàng do Gemini dựng TRỌN bố cục, học bố cục các bài Boss đã đăng; trang trí theo mùa/xu hướng (mua.mjs)
 // (logo trái trên, nhãn đỏ, tiêu đề vàng 3D, ruy băng chữ viết tay, ảnh vòm tràn mép, thẻ giá, dải quyền lợi, linh vật, tuyết, chân hotline).
 // Sau đó máy dán đè LOGO GỐC (file thương hiệu) và QR GỐC để không sai; Claude kiểm chữ/giá từng ảnh trước khi trình Boss.
 import fs from 'node:fs';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { khoaGemini } from './lib.mjs';
 import { chuanBi } from './khung.mjs';
+import { muaHomNay, apXuHuong, MASCOT } from './mua.mjs';
 
 const API = 'https://generativelanguage.googleapis.com/v1beta';
 const OUT = 'demo/mau-poster/'; fs.mkdirSync(OUT, { recursive: true });
 const b64 = (p) => fs.readFileSync(p).toString('base64');
-const REF = [['assets/ref/post-tandinh.jpg', 'image/jpeg'], ['assets/ref/post-govap.jpg', 'image/jpeg'], ['assets/ref/mascot-noel.png', 'image/png']];
+// 07/12/2026: Boss chốt nền luôn navy nhưng trang trí ĐỔI THEO MÙA / XU HƯỚNG (scripts/mua.mjs), không Noel quanh năm.
+const MUA_NAY = apXuHuong(muaHomNay());
+const [MASCOT_FILE, MASCOT_TA] = MASCOT[MUA_NAY.mascot] || MASCOT.thuong;
+const REF = [['assets/ref/post-tandinh.jpg', 'image/jpeg'], ['assets/ref/post-govap.jpg', 'image/jpeg'], [MASCOT_FILE, 'image/png']];
+const NHAN = MUA_NAY.mau === 'red' ? 'red pill label with gold border' : 'deep navy pill label with thin gold border and gold text';
 
 const CHUNG = `You are a senior Vietnamese social-media ad designer for Oni Office (premium serviced offices, Ho Chi Minh City).
-Images 1 and 2 are OUR OWN approved Christmas 2026 posts: copy their exact design language, layout grid, depth and richness — deep navy velvet background with a soft central glow, gold 3D headline, red pill label with gold border, cream ribbon banner with red script text and red ribbon tails plus holly, big arch photo bleeding off the left edge with gold frame, cream info cards with gold borders, red offer bar, big price card, benefit strip with red line icons, Christmas string lights + pine branches + gold/red baubles top-right, snowy ground with small pine trees and red gift boxes at the bottom, navy footer bar.
-Image 3 is our mascot "Oni" (cream plush with navy vest and Santa hat): place it bottom-left, waving, overlapping the photo and the snow, exactly this character.
+Images 1 and 2 are OUR OWN approved posts: copy ONLY their layout grid, depth and richness — deep navy velvet background with a soft central glow, gold 3D headline, ${NHAN}, cream ribbon banner with script text, big arch photo bleeding off the left edge with gold frame, cream info cards with gold borders, benefit icon strip, footer bar.
+Do NOT copy their Christmas decorations unless the season below is Christmas. SEASON DECOR for this post: ${MUA_NAY.trangtri}
+Image 3 is ${MASCOT_TA}: place it bottom-left, waving, overlapping the photo.
+Background stays deep navy velvet whatever the season (brand rule). Accent colours: gold, cream${MUA_NAY.mau === 'red' ? ', festive red' : ''}.
 Portrait 4:5. All Vietnamese text must be spelled EXACTLY as given, with correct diacritics, crisp and legible. Do not add any other text, prices, phone numbers or brand names.
 Leave the TOP-LEFT logo area (about 36% width × 9% height) as plain empty navy — we place our logo there. In the footer leave a plain WHITE rounded square on the far right for our QR code (no QR drawn).
 Footer text: left a gold circle with phone icon, "HOTLINE / ZALO" in gold small caps and below it "0932 668 642" big white bold; right side "onioffice.vn" and "sales@onioffice.vn" in light blue-grey.
-Photo inside the arch: photorealistic young Vietnamese professional, natural face and hands, elegant office with navy velvet and cream tones, Christmas tree with gold and red ornaments. Mark nothing as AI on the image (we add our own small caption).`;
+Photo inside the arch: photorealistic young Vietnamese professional, natural face and hands, elegant office with navy velvet and cream tones, dressed with the season decor above. Mark nothing as AI on the image (we add our own small caption).`;
 
 const MAU = [
-  { id: 'noel-vpa-tandinh', noi: `Red pill: "ƯU ĐÃI GIÁNG SINH 2026". Headline (gold 3D, 2 lines if needed): "VĂN PHÒNG ẢO". Ribbon script: "Địa chỉ đẹp tại P. Tân Định".
-Right column cards top→bottom: address card with red pin icon "01 Nguyễn Văn Nguyễn, Phường Tân Định, TP.HCM"; red offer bar "Gói Start | 🎁 Tặng thêm 3 tháng"; price card with red tab "Giá thuê", big navy "540.000" + gold "đ/tháng", small "Chưa VAT · 594.000đ gồm VAT"; two-cell card "Hợp đồng 12 tháng trả 1 lần" | "Không cần đặt cọc".
-Benefit strip with red tab "Quyền lợi gói Start": 4 icons "Địa chỉ đăng ký kinh doanh", "Lễ tân, khu tiếp khách", "Nhận thư, bưu phẩm", "Phòng họp 2 giờ/tháng".
-Arch photo: a smiling young Vietnamese businesswoman in a navy blazer holding a red gift box beside a decorated Christmas tree in a cream-and-navy reception lounge.` },
-  { id: 'noel-vpr-govap', noi: `Red pill: "ĐÓN NĂM MỚI 2027". Headline (gold 3D): "VĂN PHÒNG RIÊNG". Ribbon script: "Không gian riêng tại P. Gò Vấp".
-Right column cards: address card "70 Đường số 8, KDC CityLand Park Hills, Phường Gò Vấp"; red bar "Phòng riêng | Từ 30 m²"; price card with red tab "Giá thuê", big navy "Liên hệ Oni", small "Nhận báo giá tốt · xem phòng trong tuần"; two-cell card "Tòa nhà có bảo vệ" | "Xuất hóa đơn VAT".
-Benefit strip with red tab "Phòng riêng có gì": 4 icons "Cửa sổ, ban công đón nắng", "Đặt địa chỉ trụ sở công ty", "Hỗ trợ setup bàn ghế", "Không gian riêng tư".
-Arch photo: a bright private office for 4 people with oak desks, navy velvet chairs, big window with city view, a small Christmas tree and gift boxes, a young Vietnamese team of two working happily.` },
-];
+  { id: 'vpa-tandinh', noi: `Pill label: "${MUA_NAY.nhan}". Headline (gold 3D, 2 lines if needed): "VĂN PHÒNG ẢO". Ribbon script: "Địa chỉ đẹp tại P. Tân Định".
+Right column cards top→bottom: address card with pin icon "01 Nguyễn Văn Nguyễn, Phường Tân Định, TP.HCM"; offer bar "Gói Start | 🎁 Tặng thêm 3 tháng"; price card with tab "Giá thuê", big navy "540.000" + gold "đ/tháng", small "Chưa VAT · 594.000đ gồm VAT"; two-cell card "Hợp đồng 12 tháng trả 1 lần" | "Không cần đặt cọc".
+Benefit strip with tab "Quyền lợi gói Start": 4 icons "Địa chỉ đăng ký kinh doanh", "Lễ tân, khu tiếp khách", "Nhận thư, bưu phẩm", "Phòng họp 2 giờ/tháng".
+Arch photo: a smiling young Vietnamese businesswoman in a navy blazer at a cream-and-navy reception lounge, with the season decor.` },
+  { id: 'vpr-govap', noi: `Pill label: "${MUA_NAY.nhan}". Headline (gold 3D): "VĂN PHÒNG RIÊNG". Ribbon script: "Không gian riêng tại P. Gò Vấp".
+Right column cards: address card "70 Đường số 8, KDC CityLand Park Hills, Phường Gò Vấp"; offer bar "Phòng riêng | Từ 30 m²"; price card with tab "Giá thuê", big navy "Liên hệ Oni", small "Nhận báo giá tốt · xem phòng trong tuần"; two-cell card "Tòa nhà có bảo vệ" | "Xuất hóa đơn VAT".
+Benefit strip with tab "Phòng riêng có gì": 4 icons "Cửa sổ, ban công đón nắng", "Đặt địa chỉ trụ sở công ty", "Hỗ trợ setup bàn ghế", "Không gian riêng tư".
+Arch photo: a bright private office for 4 people with oak desks, navy velvet chairs, big window with city view, a young Vietnamese team of two working happily, with the season decor.` },
+].map((m) => ({ ...m, id: MUA_NAY.id + '-' + m.id }));
+console.log('Mùa:', MUA_NAY.id, '·', MUA_NAY.nhan);
 
 async function chonModel(KEY) {
   const j = await (await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': KEY } })).json().catch(() => ({}));
