@@ -6,6 +6,7 @@ on:
       dung_lai: { description: 'Ghép lại bằng ảnh đã vẽ (1 = không gọi Gemini)', default: '' }
       mua: { description: 'Ép mùa (noel, cuoinam, tet, khaixuan, xuan, le304, he, cuoiquy3, trungthu, thang10, thang11); trống = theo ngày', default: '' }
       xu_huong: { description: 'Xu hướng/tin trong ngày (thay nhãn poster)', default: '' }
+      mascot_thuong: { description: '1 = tạo lại file linh vật ngày thường (không nón)', default: '' }
 permissions: { contents: write, id-token: write }
 jobs:
   ve:
@@ -17,6 +18,10 @@ jobs:
       - uses: actions/cache@v4
         with: { path: fonts, key: fonts-bevietnampro-v1 }
       - run: npm ci
+      - if: ${{ inputs.mascot_thuong == '1' }}
+        run: node scripts/mascot-thuong.mjs
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - run: node scripts/mauhinh-poster.mjs
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -26,4 +31,4 @@ jobs:
           XU_HUONG: ${{ inputs.xu_huong }}
       - run: |
           git config user.name "oni-bot"; git config user.email "bot@onioffice.vn"
-          git add demo/mau-poster && git commit -m "Poster bán hàng Gemini" && git pull --rebase -q && git push || echo "không đổi"
+          git add demo/mau-poster assets/ref && git commit -m "Poster bán hàng Gemini" && git pull --rebase -q && git push || echo "không đổi"
