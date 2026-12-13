@@ -209,6 +209,17 @@ export function kiemChu(bai) {
     h.cards.forEach((c, i) => { if ((c.t || '').length > 22) loi.push(`Thẻ ${i + 1}: tiêu đề quá 22 ký tự`); if ((c.s || '').length > 34) loi.push(`Thẻ ${i + 1}: dòng phụ quá 34 ký tự`); });
   }
   if (/0932\s?668\s?642/.test(all) === false && ['Facebook', 'Zalo', 'Website'].includes(bai.kenh)) loi.push('Thiếu Hotline/Zalo 0932 668 642 trong bài');
+  // 13/12/2026 (Boss): cấm chữ mơ hồ; bài luật/chính sách phải ghi rõ số hiệu văn bản + cơ quan ban hành + điều/khoản
+  const MO_HO = /(đối chiếu văn bản gốc|đối chiếu văn bản|xem văn bản gốc|xem chi tiết văn bản|cần kiểm|điều khoản chuyển tiếp(?!\s*(tại|theo|ở)\s*(điều|khoản))|theo quy định mới(?!\s*(tại|của)))/i;
+  if (MO_HO.test(all)) loi.push('Có chữ mơ hồ (VD "đối chiếu văn bản gốc", "cần kiểm") – phải ghi rõ số hiệu văn bản, cơ quan ban hành, điều/khoản');
+  const SO_HIEU = /(\d{1,4}\/\d{4}\/[A-ZĐ]{1,5}(-[A-ZĐ0-9]{1,10})*|Luật\s+số\s+\d+\/\d{4}\/QH\d+)/;
+  if (LA_LUAT.test(bai.tieude || '') || /(nghị định|thông tư|quyết định|nghị quyết|luật số)/i.test(bai.tieude || '')) {
+    if (!SO_HIEU.test(bai.nd || '')) loi.push('Bài luật/chính sách thiếu số hiệu văn bản đầy đủ trong nội dung (VD 393/2026/NĐ-CP)');
+    if (!/(Quốc hội|Chính phủ|Thủ tướng|Bộ\s+[A-ZĐ]|Sở\s+[A-ZĐ]|UBND|Ủy ban nhân dân|Tổng cục|Cục\s+[A-ZĐ]|Ngân hàng Nhà nước)/.test(bai.nd || '')) loi.push('Bài luật/chính sách thiếu cơ quan ban hành (Quốc hội, Chính phủ, Bộ…, Sở…)');
+    if (bai.kenh === 'Website' && !/(Điều|khoản)\s+\d+/i.test(bai.nd || '')) loi.push('Bài website về luật phải nêu rõ điều/khoản áp dụng');
+    const chuAnh = JSON.stringify([bai.hinh, bai.hinhWeb, bai.hinhLI].filter(Boolean));
+    if (chuAnh !== '[]' && !SO_HIEU.test(chuAnh)) loi.push('Ảnh bài luật phải ghi số hiệu văn bản ĐẦY ĐỦ (VD 393/2026/NĐ-CP), không chỉ "Nghị định 393/2026"');
+  }
   return loi;
 }
 
