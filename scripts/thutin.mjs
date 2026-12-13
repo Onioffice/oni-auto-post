@@ -19,7 +19,7 @@ async function main() {
   const tinCu = cu.map(t => `- [${t.loai}] ${t.tieuDe}`).join('\n');
 
   const t = await claude({
-    max_tokens: 16000,
+    max_tokens: 32000,
     tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 20 }],
     system: `Em là "Agent Thu thập tin" của Oni Office (cho thuê văn phòng trọn gói, văn phòng ảo, chỗ ngồi cố định, văn phòng chia sẻ, phòng họp tại TP.HCM – CS1 01 Nguyễn Văn Nguyễn, P. Tân Định; CS2 70 Đường số 8, KDC CityLand Park Hills, P. Gò Vấp; hỗ trợ thủ tục thành lập doanh nghiệp, FDI, giấy phép cho khách).
 Việc của em: TÌM và TÓM TẮT tin thật để các agent khác lên ý tưởng và soạn bài. Em không viết bài.
@@ -48,7 +48,7 @@ ${baiGan || '(chưa có)'}
 Tin đã có trong kho, chưa dùng (không lặp lại):
 ${tinCu || '(kho trống)'}
 
-Mỗi tin: tomTat 2–3 câu nêu ý chính + số liệu (nếu có, ghi đúng như nguồn); yTuong = 1 câu gợi ý bài cho Oni (ai đọc, giúp gì); kenh = các kênh hợp trong ${KENH.join(', ')}; diem 0–10 = mức hữu ích cho khách tiềm năng của Oni.
+Mỗi tin: tieuDe = CHÉP NGUYÊN VĂN tiêu đề của bài gốc (đúng câu hook trang đó đăng, không tự đặt lại, không rút gọn đổi nghĩa) – riêng nhóm "seo"/"Học thị trường" thì tự đặt; tomTat 2–3 câu nêu đúng ý chính bài gốc nói (không thêm nhận định của mình) + số liệu (nếu có, ghi đúng như nguồn); yTuong = 1 câu gợi ý bài cho Oni (ai đọc, giúp gì); kenh = các kênh hợp trong ${KENH.join(', ')}; diem 0–10 = mức hữu ích cho khách tiềm năng của Oni.
 Trong chữ không dùng dấu ngoặc kép " (dùng « » nếu cần trích). Trả lời DUY NHẤT khối:
 \`\`\`json
 {"tin":[{"loai":"chinh_sach","tieuDe":"…","tomTat":"…","yTuong":"…","kenh":["Website","LinkedIn"],"tuKhoa":"","nguon":"https://…","ngay":"YYYY-MM-DD","diem":8}]}
@@ -58,7 +58,7 @@ Trong chữ không dùng dấu ngoặc kép " (dùng « » nếu cần trích). 
   try { J = layJSON(t); }
   catch (e) {   // JSON hỏng (thiếu dấu, bị cắt): nhờ Claude sửa lại cho đúng dạng, không thêm tin mới
     console.error('JSON hỏng, sửa lại:', e.message.slice(0, 120));
-    J = layJSON(await claude({ max_tokens: 16000, messages: [{ role: 'user', content: 'Sửa đoạn sau thành JSON hợp lệ đúng dạng {"tin":[…]} – giữ nguyên nội dung, bỏ tin cuối nếu bị cắt dở, không thêm gì. Trong chữ thay dấu " bằng « ». Chỉ trả khối ```json.\n\n' + t.slice(t.indexOf('{')) }] }));
+    J = layJSON(await claude({ max_tokens: 32000, messages: [{ role: 'user', content: 'Sửa đoạn sau thành JSON hợp lệ đúng dạng {"tin":[…]} – giữ nguyên nội dung, bỏ tin cuối nếu bị cắt dở, không thêm gì. Trong chữ thay dấu " bằng « ». Chỉ trả khối ```json.\n\n' + t.slice(t.indexOf('{')) }] }));
   }
   const ds = (J.tin || [])
     .filter(x => x && x.tieuDe && LOAI.includes(x.loai) && (x.loai === 'seo' || /^https?:\/\//.test(x.nguon || '')))

@@ -91,7 +91,7 @@ Trả lời đúng dạng: \`\`\`json\n{"dat": true|false, "loi": ["…"]}\n\`\`
 }
 
 // yeuCau: việc chị giao (có thì viết đúng yêu cầu, bài luôn vào Chờ duyệt). lenh: mã việc.
-export async function soanBai({ ngay, kenhs, yeuCau = '', lenh = '', yTuong = '', gio = '', timTin = true, thayMa = '' }) {
+export async function soanBai({ ngay, kenhs, yeuCau = '', lenh = '', yTuong = '', gio = '', timTin = true, thayMa = '', tieuDeCo = '' }) {
   await chuanBi();
   if (!coLogo()) throw new Error('Không tải được logo Oni từ website – dừng, không làm hình thiếu logo');
   const cu = ((await layMK()).posts || []).filter(x => x.tt !== 'Hủy'); _baiCu = cu;   // danh sách mới cho bước kiểm tiêu đề
@@ -140,14 +140,17 @@ ${Object.entries(KHO_ANH).map(([k, v]) => '  ' + k + ': ' + v[1]).join('\n')}
 \`\`\``) }]
   });
   let kq = layJSON(t);
+  // 13/12/2026 (Boss): bài từ tin săn được giữ NGUYÊN VĂN tiêu đề hook của trang nguồn
+  if (tieuDeCo) (kq.bai || []).forEach(b => { b.tieude = tieuDeCo; });
   // 13/12/2026: kiểm tiêu đề trùng/na ná bài 60 ngày → bắt viết lại 1 lần, vẫn trùng thì bài vào "Cần sửa"
   const trung = (kq.bai || []).filter(b => kenhs.includes(b.kenh)).map(b => [b, kiemTieuDe(b.tieude, b.kenh, cu, thayMa)]).filter(x => x[1]);
-  if (trung.length) {
+  if (trung.length && !tieuDeCo) {   // tin săn được giữ nguyên tiêu đề → trùng nghĩa là tin đã viết rồi: để bước kiểm đánh "Cần sửa"
     console.log('Tiêu đề trùng, viết lại:', trung.map(x => x[1]).join(' | '));
     try {
       const t2 = await claude({ max_tokens: 16000, system: QUY_TAC, messages: [{ role: 'user', content: HOI.v }, { role: 'assistant', content: t },
         { role: 'user', content: `Các bài sau bị trùng hoặc na ná bài cũ / sai kiểu tiêu đề:\n${trung.map(([b, l]) => `- ${b.kenh} «${b.tieude}»: ${l}`).join('\n')}\nViết lại các bài đó với NỘI DUNG và GÓC NHÌN khác hẳn bài cũ (ưu tiên tin luật, thuế, văn bản mới có nguồn), tiêu đề mới nói đúng nội dung bài. Giữ nguyên các bài không bị nêu. Trả lại toàn bộ đúng một khối \`\`\`json như trước.` }] });
       kq = layJSON(t2);
+      if (tieuDeCo) (kq.bai || []).forEach(b => { b.tieude = tieuDeCo; });
     } catch (e) { console.error('Viết lại tiêu đề lỗi:', e.message); }
   }
   return xuLyBai({ kq, ngay, kenhs, gio, yeuCau, lenh, yTuong, timTin, thayMa });

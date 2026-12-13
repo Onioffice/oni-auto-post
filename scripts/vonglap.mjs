@@ -60,9 +60,9 @@ async function main() {
   const xong = [], dung = [];
   for (const k of lam) {
     const y = ys.find(x => x.ngay === k.ngay && x.gio === k.gio) || ys.find(x => x.kenh === k.kenh) || {};
-    const brief = [y.yTuong, y.hookTin && 'CÂU HOOK CỦA TIN GỐC (tiêu đề bài phải đánh đúng hook này – giữ điều mới, mốc ngày, con số, số hiệu; viết gọn ≤ 75 ký tự; nội dung bài phải trả lời đúng hook): ' + y.hookTin, y.tieuDe && 'Tiêu đề dự kiến: ' + y.tieuDe, y.goc && 'Góc viết: ' + y.goc, y.nguon?.length && 'Nguồn: ' + y.nguon.join(' ')].filter(Boolean).join('\n') || `Bài ${k.kenh} hữu ích cho doanh nghiệp đang tìm văn phòng / cần hỗ trợ thủ tục.`;
+    const brief = [y.yTuong, y.hookTin && 'TIÊU ĐỀ BẮT BUỘC = NGUYÊN VĂN TIÊU ĐỀ TIN GỐC (máy sẽ tự gắn, không được đổi): «' + y.hookTin + '». Nội dung bài phải bám ĐÚNG những gì tin gốc nói (số hiệu, mốc ngày, con số, đối tượng áp dụng); không đổi sự thật, không lái sang chủ đề khác. Nhận định riêng của Oni (nếu có) để ở mục cuối, ghi rõ là nhận định, rồi mới tới Oni hỗ trợ gì.', y.tieuDe && 'Tiêu đề dự kiến: ' + y.tieuDe, y.goc && 'Góc viết: ' + y.goc, y.nguon?.length && 'Nguồn: ' + y.nguon.join(' ')].filter(Boolean).join('\n') || `Bài ${k.kenh} hữu ích cho doanh nghiệp đang tìm văn phòng / cần hỗ trợ thủ tục.`;
     try {
-      const r = await soanBai({ ngay: k.ngay, kenhs: [k.kenh], yTuong: brief, gio: k.gio, timTin: false });
+      const r = await soanBai({ ngay: k.ngay, kenhs: [k.kenh], yTuong: brief, gio: k.gio, timTin: false, tieuDeCo: y.hookTin || '' });
       if (+y.tin && r.ra?.length) dung.push({ id: +y.tin, cho: `${r.ma || ''} ${k.ngay} ${k.gio} ${k.kenh}`.trim() });
       xong.push(`${k.ngay.slice(8)}/${k.ngay.slice(5, 7)} ${k.gio} ${k.kenh}: ${r.ra[0]?.tt || 'không ra bài'}`);
     } catch (e) { await ghiLoi('Soạn bài ' + k.kenh, '1. Chạy hỏng', e.message, 'Chưa', k.ngay); xong.push(`${k.gio} ${k.kenh}: lỗi`); }
