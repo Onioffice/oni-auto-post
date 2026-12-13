@@ -159,7 +159,7 @@ function tuKiem(v, ds) {
 async function main() {
   if (process.env.SU_KIEN === 'schedule' && (await layCaiDat()).phacthao === false) { console.log('Chị đang tắt Agent Thiết kế ý tưởng.'); return; }
   await chuanBi();
-  let logo = null; try { const r = await fetch('https://onioffice.vn/wp-content/uploads/2026/01/LogoOnihub.png'); if (r.ok) logo = await loadImage(Buffer.from(await r.arrayBuffer())); } catch (e) {}
+  let logo = null; try { logo = await loadImage('assets/ref/logo-nentoi.png'); } catch (e) {}   // 13/12/2026: logo mới có slogan (dải chân navy)
   const ds = (await crm('/api/video')).video || [];
   const lyDoVeLai = v => { const h = (v.lich_su || []).slice(-1)[0]; return h && /Vẽ lại/i.test(h.viec || '') && !/Agent/i.test(h.boi || '') ? String(h.viec).replace(/^.*?Vẽ lại:\s*/i, '') : ''; };
   const hang = [...ds.filter(v => v.trang_thai === 'da_duyet' && !v.file_url && !(v.phan_canh || []).every(c => c.anh)),

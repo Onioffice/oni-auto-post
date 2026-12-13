@@ -11,8 +11,8 @@ const MXH = [['08:00', 'Threads'], ['13:00', 'Threads'], ['18:00', 'Threads'],
   ['10:00', 'Facebook'], ['15:00', 'Facebook'], ['20:00', 'Facebook'],
   ['11:00', 'Instagram'], ['14:00', 'Instagram'], ['19:00', 'Instagram'],
   ['08:00', 'Zalo'], ['16:00', 'Zalo'], ['21:00', 'Zalo']];
-// Website: mỗi giờ 1 bài từ 07:00 đến 22:00 (16 bài/ngày) theo từ khóa khách tìm trên Google (chị chốt 09/11/2026 03:00)
-const WEB = Array.from({ length: 16 }, (_, i) => [String(7 + i).padStart(2, '0') + ':00', 'Website']);
+// Website: 13/12/2026 Boss chốt giảm từ 16 bài/ngày xuống 1 bài/ngày (09:00) – ít mà chất, không lặp chủ đề.
+const WEB = [['09:00', 'Website']];
 export const LICH = [...WEB, ...MXH].sort((x, y) => x[0].localeCompare(y[0]) || (x[1] === 'Website' ? -1 : 1));
 const MOI_LAN = Number(process.env.MOI_LAN || 3);          // mỗi lần chạy làm tối đa 3 bài (giữ chi phí và thời gian)
 const gioVN = () => new Date(Date.now() + 7 * 3600e3);
@@ -60,7 +60,7 @@ async function main() {
   const xong = [], dung = [];
   for (const k of lam) {
     const y = ys.find(x => x.ngay === k.ngay && x.gio === k.gio) || ys.find(x => x.kenh === k.kenh) || {};
-    const brief = [y.yTuong, y.goc && 'Góc viết: ' + y.goc, y.nguon?.length && 'Nguồn: ' + y.nguon.join(' ')].filter(Boolean).join('\n') || `Bài ${k.kenh} hữu ích cho doanh nghiệp đang tìm văn phòng / cần hỗ trợ thủ tục.`;
+    const brief = [y.yTuong, y.hookTin && 'CÂU HOOK CỦA TIN GỐC (tiêu đề bài phải đánh đúng hook này – giữ điều mới, mốc ngày, con số, số hiệu; viết gọn ≤ 75 ký tự; nội dung bài phải trả lời đúng hook): ' + y.hookTin, y.tieuDe && 'Tiêu đề dự kiến: ' + y.tieuDe, y.goc && 'Góc viết: ' + y.goc, y.nguon?.length && 'Nguồn: ' + y.nguon.join(' ')].filter(Boolean).join('\n') || `Bài ${k.kenh} hữu ích cho doanh nghiệp đang tìm văn phòng / cần hỗ trợ thủ tục.`;
     try {
       const r = await soanBai({ ngay: k.ngay, kenhs: [k.kenh], yTuong: brief, gio: k.gio, timTin: false });
       if (+y.tin && r.ra?.length) dung.push({ id: +y.tin, cho: `${r.ma || ''} ${k.ngay} ${k.gio} ${k.kenh}`.trim() });

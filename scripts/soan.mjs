@@ -2,7 +2,7 @@
 // Tìm tin → Claude viết bài cho ngày kia → vẽ hình đúng khung Oni → kiểm lỗi (máy + Claude xem hình)
 // → tải hình lên website → đưa vào kho bài: "Tự đăng" (tin tức, không giá) hoặc "Chờ duyệt" (có giá/ưu đãi).
 import fs from 'node:fs';
-import { homNay, thuTrongTuan, layMK, opMK, ghiLoi, claude, MODEL_KIEM, layJSON, kiemChu, wpTaiAnh, wpTimAnh, layCaiDat, ghiNhatKy, CHU_KY_FB } from './lib.mjs';
+import { homNay, thuTrongTuan, layMK, opMK, ghiLoi, claude, MODEL_KIEM, layJSON, kiemChu, wpTaiAnh, wpTimAnh, layCaiDat, ghiNhatKy, CHU_KY_FB, baiGanDay, chuDeDaNhieu, kiemTieuDe } from './lib.mjs';
 import { khungFB, mauA, chuanBi, coLogo, infoWeb, khungLI } from './khung.mjs';
 
 const THU = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -77,7 +77,7 @@ async function kiemHinh(png, kenh, mime = 'image/png', lan = 1, model) {
 1) Chính tả tiếng Việt và dấu trong mọi chữ trên hình.
 2) Xem như trên màn hình điện thoại: chữ đọc rõ, thoáng; giãn dòng tối thiểu 1,2; dấu tiếng Việt không chạm dòng trên/dưới; không chồng chữ, không tràn ra ngoài khung hay thẻ.
 7) Không có chữ "Hình ảnh minh họa"; ảnh thật (nếu có) rõ nét, không méo, không đổi màu lạ; logo và chữ trên tường trong ảnh vẫn nhìn rõ.
-3) ${kenh === 'Website' ? 'Chân ảnh có ONI OFFICE, Hotline/Zalo 0932 668 642, www.onioffice.vn, sales@onioffice.vn.' : 'Góc trên trái có logo tòa nhà vàng ĐỦ 4 KHỐI (thấp – cao nhất – cao vừa – thanh mảnh bên phải) cạnh chữ ONI OFFICE; chân ảnh có 0932 668 642, www.onioffice.vn, sales@onioffice.vn.'}
+3) LOGO MỚI (Boss chốt 13/12/2026) phải đủ và nguyên vẹn: biểu tượng tòa nhà vàng đồng 4 khối + chữ ONI OFFICE màu bạc + gạch vàng mảnh bên dưới + slogan OPTIMAL · NETWORK · INNOVATION; logo không bị cắt, che, méo, không có hộp nền phía sau. Sai nếu chỉ có biểu tượng tòa nhà với chữ ONI OFFICE tự gõ, hoặc thiếu slogan. ${kenh === 'Website' ? 'Chân ảnh có logo này, Hotline/Zalo 0932 668 642, www.onioffice.vn, sales@onioffice.vn.' : kenh === 'LinkedIn' ? 'Logo nằm giữa thẻ nâu; chân thẻ có 0932 668 642 và onioffice.vn.' : 'Logo ở góc trên trái; chân ảnh có 0932 668 642, www.onioffice.vn, sales@onioffice.vn.'}
 4) Không có từ tuyệt đối (nhất, số 1, 100%, hàng đầu) và không có "tư vấn pháp lý/thuế/kế toán".
 5) ${kenh === 'Website' ? 'Nếu có giá thì phải ghi cả "chưa VAT" và "gồm VAT".' : 'KHÔNG được có giá tiền trên hình.'}
 6) Cân đối, dễ đọc trên điện thoại.
@@ -94,15 +94,17 @@ Trả lời đúng dạng: \`\`\`json\n{"dat": true|false, "loi": ["…"]}\n\`\`
 export async function soanBai({ ngay, kenhs, yeuCau = '', lenh = '', yTuong = '', gio = '', timTin = true, thayMa = '' }) {
   await chuanBi();
   if (!coLogo()) throw new Error('Không tải được logo Oni từ website – dừng, không làm hình thiếu logo');
-  const cu = ((await layMK()).posts || []).filter(x => x.tt !== 'Hủy');
-  const ganDay = cu.slice().sort((a, b) => (b.at || '').localeCompare(a.at || '')).slice(0, 40).map(x => `- ${x.at} ${x.kenh}: ${x.tieude}`).join('\n');
+  const cu = ((await layMK()).posts || []).filter(x => x.tt !== 'Hủy'); _baiCu = cu;   // danh sách mới cho bước kiểm tiêu đề
+  // 13/12/2026: xem tiêu đề 60 ngày (trước chỉ 40 bài ≈ 1–2 ngày) + chủ đề đã viết quá nhiều
+  const ganDay = baiGanDay(cu, 60) + (chuDeDaNhieu(cu, 30) ? '\nChủ đề đã viết quá nhiều trong 30 ngày – không viết lại: ' + chuDeDaNhieu(cu, 30) : '');
+  const HOI = {};
 
   // 1) Viết bài (có tìm tin trên mạng)
   const t = await claude({
     max_tokens: 16000,
     system: QUY_TAC,
     ...(timTin ? { tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 6 }] } : {}),
-    messages: [{ role: 'user', content: `Hôm nay ${homNay()}. Soạn bài đăng ngày ${ngay} (${THU[thuTrongTuan(ngay)]}) cho các kênh: ${kenhs.join(', ')}.
+    messages: [{ role: 'user', content: (HOI.v = `Hôm nay ${homNay()}. Soạn bài đăng ngày ${ngay} (${THU[thuTrongTuan(ngay)]}) cho các kênh: ${kenhs.join(', ')}.
 ${yTuong ? `Ý TƯỞNG ĐÃ CHỌN (đã tìm tin và chọn nguồn ở bước trước – viết đúng ý tưởng này, không tìm tin thêm, giữ mọi luật bắt buộc):
 «${yTuong}»
 ` : yeuCau ? `CHỊ GIÁM ĐỐC GIAO VIỆC – viết ĐÚNG theo yêu cầu dưới đây (ưu tiên hơn trụ cột trong tuần, vẫn giữ mọi luật bắt buộc):
@@ -110,8 +112,9 @@ ${yTuong ? `Ý TƯỞNG ĐÃ CHỌN (đã tìm tin và chọn nguồn ở bướ
 Chỉ tìm tin trên mạng khi yêu cầu cần tin tức hoặc số liệu. Nếu yêu cầu nhắc giá hay ưu đãi thì đặt coGia true.
 ` : `Trước tiên tìm tin trên mạng trong 48 giờ qua (nguồn chính thống: chinhphu.vn, baochinhphu.vn, thuvienphapluat.vn, dangkykinhdoanh.gov.vn, gdt.gov.vn, VnExpress, Tuổi Trẻ, Thanh Niên…) về: đăng ký doanh nghiệp, thuế/hóa đơn cho doanh nghiệp nhỏ, FDI, thị trường văn phòng ảo / coworking TP.HCM. Chọn 1 chủ đề hợp trụ cột của ${THU[thuTrongTuan(ngay)]} và có ích cho khách Oni; nếu không có tin mới phù hợp thì viết bài kiến thức/mẹo theo trụ cột.
 `}Mỗi kênh một bài riêng, viết khác nhau, cùng chủ đề.
-Các bài gần đây (không được trùng chủ đề/góc nhìn):
+Tiêu đề các bài 60 ngày gần đây (không được trùng chủ đề/góc nhìn; tiêu đề mới không được trùng hay na ná):
 ${ganDay || '(chưa có)'}
+Mỗi bài tiêu đề riêng, nói đúng ý chính của chính bài đó (tin luật thì nêu số hiệu văn bản và điểm mới); không dùng tiêu đề khuôn chung.
 
 Trả lời DUY NHẤT một khối:
 HÌNH TRONG THÂN BÀI WEBSITE ("anhTrongBai", 0–3 hình) – chọn THEO NỘI DUNG từng mục, không chèn cho có:
@@ -134,14 +137,26 @@ ${Object.entries(KHO_ANH).map(([k, v]) => '  ' + k + ': ' + v[1]).join('\n')}
   {"kenh":"Website","tieude":"…","nd":"<p>…bài HTML đầy đủ…</p>","coGia":false,"hinhWeb":{"tag":"…","lines":["…","…","…"],"sub":["…","…"],"anhThat":"oni-td-hop"},
    "anhTrongBai":[{"sauMuc":2,"loai":"anh","ma":"td-hop-a","chuThich":"…"},{"sauMuc":4,"loai":"infographic","nhan":"…","tieuDe":"…","cacY":["…","…","…"],"chuThich":"…"}]}
  ]}
-\`\`\`` }]
+\`\`\``) }]
   });
-  const kq = layJSON(t);
+  let kq = layJSON(t);
+  // 13/12/2026: kiểm tiêu đề trùng/na ná bài 60 ngày → bắt viết lại 1 lần, vẫn trùng thì bài vào "Cần sửa"
+  const trung = (kq.bai || []).filter(b => kenhs.includes(b.kenh)).map(b => [b, kiemTieuDe(b.tieude, b.kenh, cu, thayMa)]).filter(x => x[1]);
+  if (trung.length) {
+    console.log('Tiêu đề trùng, viết lại:', trung.map(x => x[1]).join(' | '));
+    try {
+      const t2 = await claude({ max_tokens: 16000, system: QUY_TAC, messages: [{ role: 'user', content: HOI.v }, { role: 'assistant', content: t },
+        { role: 'user', content: `Các bài sau bị trùng hoặc na ná bài cũ / sai kiểu tiêu đề:\n${trung.map(([b, l]) => `- ${b.kenh} «${b.tieude}»: ${l}`).join('\n')}\nViết lại các bài đó với NỘI DUNG và GÓC NHÌN khác hẳn bài cũ (ưu tiên tin luật, thuế, văn bản mới có nguồn), tiêu đề mới nói đúng nội dung bài. Giữ nguyên các bài không bị nêu. Trả lại toàn bộ đúng một khối \`\`\`json như trước.` }] });
+      kq = layJSON(t2);
+    } catch (e) { console.error('Viết lại tiêu đề lỗi:', e.message); }
+  }
   return xuLyBai({ kq, ngay, kenhs, gio, yeuCau, lenh, yTuong, timTin, thayMa });
 }
 
 // Bước 2–7 dùng chung: gắn chữ ký → kiểm chữ → vẽ hình → kiểm hình → tải hình → đưa vào app.
 // tuNgoai = 'Grok Bot' khi bài do bot bên ngoài viết và nộp qua cổng (luôn vào Chờ duyệt).
+let _baiCu = null;
+const baiCu = async () => (_baiCu ||= ((await layMK()).posts || []).filter(x => x.tt !== 'Hủy'));
 export async function xuLyBai({ kq, ngay, kenhs, gio = '', yeuCau = '', lenh = '', yTuong = '', timTin = false, tuNgoai = '', thayMa = '', gom = null }) {
   await chuanBi();
   if (!coLogo()) throw new Error('Không tải được logo Oni từ website – dừng, không làm hình thiếu logo');
@@ -155,8 +170,9 @@ export async function xuLyBai({ kq, ngay, kenhs, gio = '', yeuCau = '', lenh = '
         if (b.kenh === 'Facebook') nd += '\n\n' + CHU_KY_FB;
         b.nd = nd;
       }
-      // 2) Kiểm lỗi chữ bằng máy
+      // 2) Kiểm lỗi chữ bằng máy + tiêu đề không trùng bài 60 ngày (13/12/2026)
       let loi = kiemChu(b);
+      const trungTD = kiemTieuDe(b.tieude, b.kenh, await baiCu(), thayMa); if (trungTD) loi.push(trungTD);
       // 3) Vẽ hình
       let buf, mime = 'image/png', ten;
       if (b.kenh === 'Website') {

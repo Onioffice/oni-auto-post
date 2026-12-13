@@ -137,14 +137,15 @@ await chuanBi(); await fontViet();
 const THU = process.env.ANH_THU || ''; // chạy thử bố cục bằng 1 ảnh có sẵn, không gọi Gemini
 const KEY = (THU || process.env.DUNG_LAI) ? '' : await khoaGemini(); if (!THU && !process.env.DUNG_LAI && !KEY) throw new Error('Thiếu khoá Gemini');
 const model = (THU || process.env.DUNG_LAI) ? '' : await chonModel(KEY); console.log('Dùng:', model || 'ảnh thử');
-let logo = null; try { const r = await fetch('https://onioffice.vn/wp-content/uploads/2026/01/LogoOnihub.png'); if (r.ok) logo = await loadImage(Buffer.from(await r.arrayBuffer())); } catch (e) { /* bỏ qua */ }
+// 13/12/2026: logo mới có slogan – mỗi nền một bản
+const LOGO = { navy: await loadImage('assets/ref/logo-nentoi.png'), kem: await loadImage('assets/ref/logo-nensang.png') };
 const qr = fs.existsSync('assets/ref/qr-oni.png') ? await loadImage('assets/ref/qr-oni.png') : null;
 for (const m of MAU) {
   for (let k = 1; k <= Number(process.env.SO_PA || 2); k++) {
     const cu = `${OUT}${m.id}-${k}-anh.jpg`; // DUNG_LAI=1: ghép lại bằng ảnh đã vẽ, không gọi Gemini (không tốn phí)
     const b = THU ? fs.readFileSync(THU) : (process.env.DUNG_LAI && fs.existsSync(cu)) ? fs.readFileSync(cu) : await ve(KEY, model, m.anh); if (!b) continue;
     fs.writeFileSync(`${OUT}${m.id}-${k}-anh.jpg`, b);
-    fs.writeFileSync(`${OUT}${m.id}-${k}.jpg`, await ghep(m, await loadImage(b), logo, qr));
+    fs.writeFileSync(`${OUT}${m.id}-${k}.jpg`, await ghep(m, await loadImage(b), m.nen === 'navy' ? LOGO.navy : LOGO.kem, qr));
     console.log('Đã vẽ', m.id, k);
   }
 }

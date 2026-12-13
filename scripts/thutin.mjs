@@ -2,7 +2,7 @@
 // Mỗi ngày 2 lần (5:37 và 12:37 giờ VN): đi tìm tin chính sách – thủ tục, FDI, kinh doanh, thị trường văn phòng,
 // xu hướng mạng xã hội và từ khóa SEO khách đang tìm → ghi vào KHO TIN trong CRM (trang Điều khiển bot Marketing → tab Kho tin).
 // Bước "Ý tưởng" của vòng lặp lấy tin trong kho để lên ý tưởng, rồi bot soạn bài viết. Agent này KHÔNG viết bài, KHÔNG đăng.
-import { homNay, claude, layJSON, layMK, layCaiDat, laySoKenh, layTin, ghiTin, ghiLoi, ghiNhatKy } from './lib.mjs';
+import { homNay, claude, layJSON, layMK, layCaiDat, laySoKenh, layTin, ghiTin, ghiLoi, ghiNhatKy, baiGanDay, layLuatMoi } from './lib.mjs';
 import { NGUON } from './ytuong.mjs';
 
 const LOAI = ['chinh_sach', 'fdi', 'kinh_doanh', 'van_phong', 'xu_huong', 'seo'];
@@ -11,35 +11,38 @@ const KENH = ['Website', 'Facebook', 'Instagram', 'Threads', 'LinkedIn', 'Zalo',
 async function main() {
   const cd = await layCaiDat();
   if (cd.thutin === false) { console.log('Chị đang tắt Agent Thu thập tin.'); return; }
-  const [M, so, cu] = await Promise.all([layMK().catch(() => ({ posts: [] })), laySoKenh().catch(() => ({})), layTin(100).catch(() => [])]);
+  const [M, so, cu, luat] = await Promise.all([layMK().catch(() => ({ posts: [] })), laySoKenh().catch(() => ({})), layTin(100).catch(() => []), layLuatMoi(25)]);
   const gsc = so.gsc || {};
   const kw = JSON.stringify(gsc.q || gsc.queries || gsc.kw || gsc.rows || gsc).slice(0, 4000);
-  const baiGan = (M.posts || []).filter(p => !p.del && p.tt !== 'Hủy').sort((a, b) => (b.at || '').localeCompare(a.at || '')).slice(0, 50)
-    .map(p => `- ${p.at} ${p.kenh}: ${p.tieude}`).join('\n');
+  const baiGan = baiGanDay(M.posts || [], 60, 150);   // 13/12/2026: nhìn 60 ngày, không chỉ 50 bài gần nhất
+  const luatTxt = luat.map(l => `- ${l.so_hieu}: ${String(l.tom_tat || '').slice(0, 120)}`).join('\n');
   const tinCu = cu.map(t => `- [${t.loai}] ${t.tieuDe}`).join('\n');
 
   const t = await claude({
     max_tokens: 16000,
-    tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 12 }],
+    tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 20 }],
     system: `Em là "Agent Thu thập tin" của Oni Office (cho thuê văn phòng trọn gói, văn phòng ảo, chỗ ngồi cố định, văn phòng chia sẻ, phòng họp tại TP.HCM – CS1 01 Nguyễn Văn Nguyễn, P. Tân Định; CS2 70 Đường số 8, KDC CityLand Park Hills, P. Gò Vấp; hỗ trợ thủ tục thành lập doanh nghiệp, FDI, giấy phép cho khách).
 Việc của em: TÌM và TÓM TẮT tin thật để các agent khác lên ý tưởng và soạn bài. Em không viết bài.
 Luật bắt buộc:
 - Chỉ ghi tin em đã thật sự mở/đọc được qua công cụ tìm kiếm, có link tới ĐÚNG bài viết (không ghi link trang chủ). Số hiệu văn bản nêu trong tin phải có trong chính trang đó – máy sẽ mở link đối chiếu, sai là bị loại. Không bịa số liệu, số hiệu văn bản, ngày hiệu lực.
 - Tin chính sách, thủ tục: ưu tiên nguồn Nhà nước (chinhphu.vn, baochinhphu.vn, vanban.chinhphu.vn, congbao.chinhphu.vn, mof.gov.vn, gdt.gov.vn, dangkykinhdoanh.gov.vn, cổng Bộ/Sở .gov.vn). Ghi đúng số hiệu như nguồn ghi. Từ 01/7/2025 TP.HCM không còn cấp quận – không viết "Quận 1".
-- Tin trong 7 ngày gần nhất (trừ nhóm "seo"). Không chính trị, tai nạn, tin đồn, giật gân, meme không hợp hình ảnh công ty.
-- Không nhắc tên khách hàng, đối thủ cụ thể theo cách chê bai.`,
-    messages: [{ role: 'user', content: `Hôm nay ${homNay()}. Tìm 12–15 tin/chủ đề MỚI cho kho tin, chia đều các nhóm:
-- chinh_sach: chính sách, thủ tục doanh nghiệp, thuế, hóa đơn điện tử, hộ kinh doanh lên công ty, đăng ký kinh doanh.
+- Tin trong 7 ngày gần nhất (trừ nhóm "seo"; văn bản pháp luật thì lấy văn bản ban hành trong 30 ngày qua hoặc sắp có hiệu lực). Không chính trị, tai nạn, tin đồn, giật gân, meme không hợp hình ảnh công ty.
+- Không nhắc tên khách hàng, đối thủ cụ thể theo cách chê bai.
+- HỌC TỪ THỊ TRƯỜNG (Boss chốt 13/12/2026): được xem website, fanpage, bài SEO của các đơn vị cho thuê văn phòng ảo / coworking / dịch vụ thành lập doanh nghiệp tại TP.HCM để học CHỦ ĐỀ khách quan tâm, TỪ KHÓA họ đang lên top và KIỂU TRÌNH BÀY hiệu quả. Chỉ ghi bài học bằng lời của mình; KHÔNG chép câu chữ, hình, giá, ưu đãi của họ; KHÔNG ghi tên hay link đối thủ vào kho (nhóm "seo", "nguon" để trống).`,
+    messages: [{ role: 'user', content: `Hôm nay ${homNay()}. Tìm 16–20 tin/chủ đề MỚI cho kho tin:
+- chinh_sach (TỐI THIỂU 5 tin, quan trọng nhất): luật, nghị định, thông tư, quyết định, công văn MỚI về doanh nghiệp, thuế, hóa đơn điện tử, kế toán, hộ kinh doanh, đăng ký kinh doanh, lao động nước ngoài, phòng cháy cho văn phòng. Tìm trên vanban.chinhphu.vn, congbao.chinhphu.vn, chinhphu.vn, baochinhphu.vn, xaydungchinhsach.chinhphu.vn, mof.gov.vn, gdt.gov.vn, dangkykinhdoanh.gov.vn, và báo chính thống (VnExpress, Tuổi Trẻ, Thanh Niên, Người Lao Động, Báo Đầu tư, Thời báo Tài chính, Pháp luật TP.HCM) đưa tin về văn bản đó. Ghi đúng số hiệu, ngày ban hành, ngày hiệu lực, điểm mới chính.
 - fdi: nhà đầu tư nước ngoài vào Việt Nam/TP.HCM, thủ tục IRC, xu hướng FDI.
 - kinh_doanh: khởi nghiệp, doanh nghiệp nhỏ, làm việc linh hoạt, chi phí vận hành.
 - van_phong: thị trường văn phòng, coworking, văn phòng ảo TP.HCM (báo cáo CBRE, Savills, JLL, Cushman…).
 - xu_huong: chủ đề/định dạng đang được doanh nhân, người làm tự do bàn trên mạng xã hội hợp phong cách Oni.
+- seo (gồm "Học thị trường"): 2–3 bài học từ các đơn vị cùng ngành ở TP.HCM – tieuDe bắt đầu "Học thị trường: …", tomTat = chủ đề/từ khóa/kiểu bài nào đang hiệu quả ở họ, yTuong = Oni nên viết bài gì KHÁC và tốt hơn (góc riêng của Oni), tuKhoa = từ khóa nên nhắm.
 - seo: 3–5 từ khóa khách thật đang tìm (theo số Search Console dưới đây: ưu tiên từ khóa có lượt hiển thị nhưng vị trí thấp, hoặc từ khóa dài chưa có bài website). Nhóm này "nguon" có thể để trống, ghi từ khóa vào "tuKhoa".
 ${NGUON}
 
 Số Search Console của onioffice.vn: ${kw || '(chưa có số)'}
+${luatTxt ? `Văn bản đã có trong danh mục Pháp lý của Oni (đã biết – tìm thêm văn bản KHÁC, hoặc tin hướng dẫn thi hành mới của các văn bản này):\n${luatTxt}` : ''}
 
-Bài đã đăng gần đây (đừng đưa lại chủ đề này):
+Tiêu đề bài 60 ngày qua (đừng đưa lại chủ đề này):
 ${baiGan || '(chưa có)'}
 
 Tin đã có trong kho, chưa dùng (không lặp lại):

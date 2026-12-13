@@ -211,3 +211,48 @@ export function kiemChu(bai) {
   if (/0932\s?668\s?642/.test(all) === false && ['Facebook', 'Zalo', 'Website'].includes(bai.kenh)) loi.push('Thiếu Hotline/Zalo 0932 668 642 trong bài');
   return loi;
 }
+
+// ===== 13/12/2026 (Boss chốt): chống trùng 60 ngày, tiêu đề riêng cho từng bài, nguồn luật mới =====
+const ngayTruoc = n => new Date(Date.now() + 7 * 3600e3 - n * 864e5).toISOString().slice(0, 10);
+const KHUON_SO = /(^|[\s:–-])\d+\s+(việc|bước|lưu ý|điều|điểm|câu hỏi|nơi|mẹo|sai lầm|lý do)\b/i;
+// Danh sách tiêu đề 60 ngày (gọn, bỏ trùng) để đưa cho AI xem trước khi lên ý tưởng / viết
+export function baiGanDay(posts, soNgay = 60, toiDa = 260) {
+  const moc = ngayTruoc(soNgay), thay = new Set(), ra = [];
+  for (const p of posts.filter(p => !p.del && p.tt !== 'Hủy' && (p.at || '') >= moc).sort((a, b) => (b.at || '').localeCompare(a.at || ''))) {
+    const k = tuKhoa(p.tieude).join(' '); if (!k || thay.has(k)) continue; thay.add(k);
+    ra.push(`- ${p.at} ${p.kenh}: ${String(p.tieude || '').slice(0, 90)}`); if (ra.length >= toiDa) break;
+  }
+  return ra.join('\n');
+}
+// Chủ đề đã viết nhiều trong 30 ngày (cặp từ khóa lặp ≥ 3 lần) → cấm viết thêm
+export function chuDeDaNhieu(posts, soNgay = 30) {
+  const moc = ngayTruoc(soNgay), dem = {};
+  for (const p of posts.filter(p => !p.del && p.tt !== 'Hủy' && (p.at || '') >= moc)) {
+    const w = tuKhoa(p.tieude), cap = new Set(); for (let i = 0; i < w.length - 1; i++) cap.add(w[i] + ' ' + w[i + 1]);
+    cap.forEach(c => { dem[c] = (dem[c] || 0) + 1; });
+  }
+  return Object.entries(dem).filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([c, n]) => `${c} (${n} bài)`).join(', ');
+}
+// Kiểm 1 tiêu đề mới: trùng/na ná bài 60 ngày, hoặc lại dùng khuôn "N việc" khi 5 bài gần nhất cùng kênh đã có
+export function kiemTieuDe(tieude, kenh, posts, boMa = '') {
+  const moc = ngayTruoc(60), cu = posts.filter(p => !p.del && p.tt !== 'Hủy' && (p.at || '') >= moc && p.ma !== boMa);
+  const a = tuKhoa(tieude).join(' ');
+  for (const p of cu) {
+    if (!p.tieude) continue;
+    if (tuKhoa(p.tieude).join(' ') === a) return `Tiêu đề trùng bài ${p.ma || ''} (${p.at} ${p.kenh}): «${p.tieude}»`;
+    const g = giongNhau(tieude, p.tieude);
+    if (g >= (p.kenh === kenh ? 0.55 : 0.7)) return `Tiêu đề na ná bài ${p.ma || ''} (${p.at} ${p.kenh}): «${p.tieude}»`;
+  }
+  if (KHUON_SO.test(tieude)) {
+    const gan = cu.filter(p => p.kenh === kenh).sort((x, y) => ((y.at || '') + (y.gio || '')).localeCompare((x.at || '') + (x.gio || ''))).slice(0, 4);
+    if (gan.some(p => KHUON_SO.test(p.tieude || ''))) return 'Lại dùng khuôn tiêu đề "N việc/N bước" trong khi 4 bài gần nhất cùng kênh đã có – đổi kiểu tiêu đề theo đúng nội dung';
+  }
+  return '';
+}
+// Bài luật/thuế/văn bản mới trong 7 ngày (để giữ tối thiểu 3 bài/tuần)
+export const LA_LUAT = /(nghị định|thông tư|luật\s|quyết định|nghị quyết|NĐ-CP|TT-BTC|QĐ-TTg|\/\d{4}\/|hiệu lực|thuế|hóa đơn|văn bản mới)/i;
+export const soBaiLuat = (posts, soNgay = 7) => posts.filter(p => !p.del && !['Hủy', 'Cần sửa'].includes(p.tt) && (p.at || '') >= ngayTruoc(soNgay) && LA_LUAT.test(p.tieude || '')).length;
+// Danh mục văn bản mới do robot Pháp lý (06:41) ghi trong CRM. Máy chủ chưa cập nhật thì trả [] – bot tự tìm trên cổng Nhà nước.
+export async function layLuatMoi(n = 25) {
+  try { return (await crm('/api/luat?n=' + n)).luat || []; } catch (e) { console.log('Chưa đọc được danh mục luật trong CRM:', e.message.slice(0, 80)); return []; }
+}

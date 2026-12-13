@@ -79,8 +79,8 @@ function song(x, cx, cy, R, fill, line) { // vòng sóng giống bao lì xì
   x.restore();
 }
 async function logo(navy) {
-  try { const r = await fetch('https://onioffice.vn/wp-content/uploads/2026/01/LogoOnihub.png'); if (r.ok) return await loadImage(Buffer.from(await r.arrayBuffer())); } catch (e) { /* bỏ qua */ }
-  return null;
+  // 13/12/2026: logo mới có slogan (nền tối / nền sáng)
+  try { return await loadImage(navy ? 'assets/ref/logo-nentoi.png' : 'assets/ref/logo-nensang.png'); } catch (e) { return null; }
 }
 
 async function ghep(m, anh, lg) {
@@ -129,14 +129,14 @@ await chuanBi();
 const model = await chonModel();
 if (!model) throw new Error('Khóa Google AI không có model vẽ ảnh');
 console.log('Dùng:', model.kieu, model.m);
-const lg = await logo();
+const LG = { navy: await logo(true), kem: await logo(false) };
 const so = Number(process.env.SO_PA || 2);
 for (const m of MAU) {
   for (let k = 1; k <= so; k++) {
     const b = await ve(model, STYLE + ' Scene: ' + m.scene, m.ar);
     if (!b) continue;
     fs.writeFileSync(`${OUT}${m.id}-${k}-anh-goc.jpg`, b);
-    fs.writeFileSync(`${OUT}${m.id}-${k}.jpg`, await ghep(m, await loadImage(b), lg));
+    fs.writeFileSync(`${OUT}${m.id}-${k}.jpg`, await ghep(m, await loadImage(b), m.theme === 'navy' ? LG.navy : LG.kem));
     console.log('Đã vẽ', m.id, k);
   }
 }

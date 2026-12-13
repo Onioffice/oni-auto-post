@@ -6,8 +6,12 @@ import path from 'node:path';
 
 const FONT_DIR = path.resolve('fonts');
 const FONTS = ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold', 'MediumItalic'];
-const LOGO_URL = 'https://onioffice.vn/wp-content/uploads/2026/01/LogoOnihub.png';
-let sanSang = false, logoImg = null;
+// 13/12/2026: Boss chốt dùng LOGO MỚI có slogan (biểu tượng tòa nhà vàng đồng + ONI OFFICE chữ bạc + gạch vàng +
+// OPTIMAL · NETWORK · INNOVATION) – vẽ nguyên logo, không cắt biểu tượng, không tự gõ chữ ONI OFFICE.
+// logoImg = bản nền tối (chữ bạc sáng), logoSang = bản nền sáng (chữ bạc xám). Tỉ lệ ~4,45 : 1.
+const LOGO_TOI = path.resolve('assets/ref/logo-nentoi.png'), LOGO_SANG = path.resolve('assets/ref/logo-nensang.png');
+let sanSang = false, logoImg = null, logoSang = null;
+export const veLogo = (x, X, Y, w, nenSang = false) => { const lg = nenSang ? (logoSang || logoImg) : logoImg; if (!lg) return 0; const h = w * lg.height / lg.width; x.drawImage(lg, X, Y, w, h); return h; };
 
 export async function chuanBi() {
   if (sanSang) return;
@@ -21,10 +25,8 @@ export async function chuanBi() {
     }
     GlobalFonts.registerFromPath(f, 'Be Vietnam Pro');
   }
-  try {
-    const r = await fetch(LOGO_URL);
-    if (r.ok) logoImg = await loadImage(Buffer.from(await r.arrayBuffer()));
-  } catch (e) { logoImg = null; }
+  try { logoImg = await loadImage(fs.readFileSync(LOGO_TOI)); } catch (e) { logoImg = null; }
+  try { logoSang = await loadImage(fs.readFileSync(LOGO_SANG)); } catch (e) { logoSang = null; }
   sanSang = true;
 }
 export const coLogo = () => !!logoImg;
@@ -47,11 +49,10 @@ export async function khungFB(o) {
   x.fillStyle = kem ? 'rgba(137,100,65,0.25)' : 'rgba(200,210,235,0.27)';
   for (let gy = 70; gy < 200; gy += 22) for (let gx = 860; gx < 1060; gx += 22) { x.beginPath(); x.arc(gx, gy, 2, 0, 7); x.fill(); }
   const L = 54;
-  // logo: vùng biểu tượng tòa nhà đã đo trên file 426x150: (10,8,109x132) – đủ 4 khối
-  let lx = L;
-  if (logoImg) { const k = logoImg.width / 426, sw = 109 * k, sh = 132 * k, lh = 66, lw = sw * lh / sh; x.drawImage(logoImg, 10 * k, 8 * k, sw, sh, L, 56, lw, lh); lx = L + lw + 14; }
-  x.textBaseline = 'top'; x.font = F(700, 36); x.fillStyle = GOLD_T; x.fillText('ONI OFFICE', lx, 74);
-  x.font = F(600, 21); const pw = x.measureText(o.pill).width + 44;
+  // logo mới đủ biểu tượng + chữ + slogan (rộng 470px để slogan đọc được trên điện thoại)
+  veLogo(x, L, 46, 470, kem);
+  x.textBaseline = 'top';
+  x.font = F(600, 21); let pill = String(o.pill || ''); while (x.measureText(pill).width + 44 > W - 2 * L - 470 - 30 && pill.length > 4) pill = pill.slice(0, -1); o.pill = pill; const pw = x.measureText(o.pill).width + 44;
   rr(W - L - pw, 76, pw, 44, 22); x.fillStyle = kem ? '#FFFFFF' : 'rgb(12,24,52)'; x.fill(); x.strokeStyle = GOLD; x.lineWidth = 2; x.stroke();
   x.fillStyle = GOLD_L; x.fillText(o.pill, W - L - pw + 22, 86);
   x.font = 'italic ' + F(500, 31); x.fillStyle = GOLD_T; x.fillText(o.eyebrow || '', L, 206);
@@ -126,8 +127,8 @@ export async function mauA(o, photoBuf) {
   }
   rr(PX, PY, PW, PH, 14); x.strokeStyle = '#C5AD72'; x.lineWidth = 2; x.stroke();
   x.strokeStyle = '#555955'; x.lineWidth = 1; x.beginPath(); x.moveTo(L, 526.5); x.lineTo(W - L, 526.5); x.stroke();
-  x.textBaseline = 'alphabetic'; x.font = F(800, 22); x.letterSpacing = '5px'; x.fillStyle = GOLD; x.fillText('ONI OFFICE', L, 565);
-  x.letterSpacing = '0px'; x.font = F(400, 16); x.fillStyle = 'rgba(255,255,255,0.78)'; x.fillText('Văn phòng chia sẻ • Văn phòng riêng • Phòng họp', L, 590);
+  veLogo(x, L, 540, 330);   // logo mới có slogan thay chữ ONI OFFICE tự gõ
+  x.textBaseline = 'alphabetic';
   x.textAlign = 'right'; x.font = F(700, 20); x.fillStyle = GOLD; const num = '0932 668 642'; x.fillText(num, W - L, 560);
   const nw = x.measureText(num).width; x.font = F(500, 20); x.fillStyle = '#FFFFFF'; x.fillText('Hotline/Zalo ', W - L - nw, 560);
   x.font = F(500, 18); x.fillStyle = '#FFFFFF'; x.fillText('www.onioffice.vn · sales@onioffice.vn', W - L, 589); x.textAlign = 'left';
@@ -154,7 +155,7 @@ export async function infoWeb(o) {
   let y = 116; dong.slice(0, 2).forEach((s, i, a) => { x.fillStyle = i === a.length - 1 ? GOLD : '#FFFFFF'; x.fillText(s, L, y); y += Math.round(size * 1.32); });
   // các ý: 2 cột
   const top = Math.max(y + 14, 200), items = (o.cacY || []).slice(0, 6), cot = items.length > 3 ? 2 : 1;
-  const gap = 20, cw = (W - 2 * L - gap * (cot - 1)) / cot, hang = Math.ceil(items.length / cot), vung = H - 100 - top, ch = Math.min(128, (vung - gap * (hang - 1)) / hang);
+  const gap = 20, cw = (W - 2 * L - gap * (cot - 1)) / cot, hang = Math.ceil(items.length / cot), vung = H - 116 - top, ch = Math.min(128, (vung - gap * (hang - 1)) / hang);
   const Y = top + Math.max(0, (vung - (ch * hang + gap * (hang - 1))) / 2);   // canh giữa khối ý trong vùng trống
   items.forEach((it, i) => {
     const cX = L + (i % cot) * (cw + gap), cY = Y + Math.floor(i / cot) * (ch + gap);
@@ -167,10 +168,10 @@ export async function infoWeb(o) {
     x.fillStyle = '#1E2A44'; ln.slice(0, 3).forEach((s, k) => x.fillText(s, cX + 70, y0 + k * lh));
   });
   // chân ảnh
-  x.strokeStyle = '#555955'; x.lineWidth = 1; x.beginPath(); x.moveTo(L, H - 70.5); x.lineTo(W - L, H - 70.5); x.stroke();
-  x.textBaseline = 'alphabetic'; x.font = F(800, 20); x.letterSpacing = '5px'; x.fillStyle = GOLD; x.fillText('ONI OFFICE', L, H - 34); x.letterSpacing = '0px';
-  x.textAlign = 'right'; x.font = F(700, 18); x.fillStyle = GOLD; const num = '0932 668 642'; x.fillText(num, W - L, H - 34);
-  const nw = x.measureText(num).width; x.font = F(500, 18); x.fillStyle = '#FFFFFF'; x.fillText('Hotline/Zalo ', W - L - nw, H - 34); x.textAlign = 'left';
+  x.strokeStyle = '#555955'; x.lineWidth = 1; x.beginPath(); x.moveTo(L, H - 88.5); x.lineTo(W - L, H - 88.5); x.stroke();
+  veLogo(x, L, H - 76, 260);
+  x.textBaseline = 'alphabetic'; x.textAlign = 'right'; x.font = F(700, 20); x.fillStyle = GOLD; const num = '0932 668 642'; x.fillText(num, W - L, H - 40);
+  const nw = x.measureText(num).width; x.font = F(500, 20); x.fillStyle = '#FFFFFF'; x.fillText('Hotline/Zalo ', W - L - nw, H - 40); x.textAlign = 'left';
   return c.toBuffer('image/jpeg', 90);
 }
 
@@ -194,7 +195,7 @@ export async function khungLI(o, photoBuf) {
   // 25/11/2026 (Rà soát trả 100% bài LinkedIn vì chữ nhỏ, mờ, thiếu liên hệ): chữ to hơn, thẻ đặc hơn, chân có Hotline/Zalo.
   // ảnh thật sắc nét
   let s = 56; x.font = F(800, s); while (Math.max(x.measureText(o.t1 || '').width, x.measureText(o.t2 || '').width) > W - 156 - 80 && s > 40) { s -= 2; x.font = F(800, s); }
-  const CHc = Math.round(400 + 2.85 * s - (o.tag ? 0 : 44) - (o.sub ? 0 : 50)), PH = 540, PW = W - 156, PX = 78, PY = Math.round((H - (PH + 28 + CHc)) / 2);
+  const CHc = Math.round(452 + 2.85 * s - (o.tag ? 0 : 44) - (o.sub ? 0 : 50)), PH = 540, PW = W - 156, PX = 78, PY = Math.round((H - (PH + 28 + CHc)) / 2);
   x.save(); x.shadowColor = 'rgba(40,25,10,0.35)'; x.shadowBlur = 30; x.shadowOffsetY = 10; rr(PX, PY, PW, PH, 8); x.fillStyle = '#ddd'; x.fill(); x.restore();
   if (img) { x.save(); rr(PX, PY, PW, PH, 8); x.clip(); const sc = Math.max(PW / img.width, PH / img.height), iw = img.width * sc, ih = img.height * sc; x.drawImage(img, PX + (PW - iw) / 2, PY + (PH - ih) / 2, iw, ih); x.restore(); }
   // thẻ nâu (đặc hơn cho chữ rõ)
@@ -202,10 +203,8 @@ export async function khungLI(o, photoBuf) {
   x.save(); x.shadowColor = 'rgba(40,25,10,0.35)'; x.shadowBlur = 30; x.shadowOffsetY = 10; rr(CX, CY, CW, CH, 18); x.fillStyle = 'rgba(104,76,48,0.98)'; x.fill(); x.restore();
   x.textAlign = 'center'; x.textBaseline = 'middle'; const mx = W / 2; let y = CY + 60;
   // logo + chữ ONI OFFICE
-  x.font = F(800, 28); const lt = 'ONI OFFICE', ltw = x.measureText(lt).width; let lw = 0;
-  if (logoImg) { const k = logoImg.width / 426, sw = 109 * k, sh = 132 * k, lh = 42; lw = sw * lh / sh; x.drawImage(logoImg, 10 * k, 8 * k, sw, sh, mx - (lw + 12 + ltw) / 2, y - 22, lw, lh); }
-  x.fillStyle = KEM; x.textAlign = 'left'; x.fillText(lt, mx - (lw + 12 + ltw) / 2 + lw + 12, y); x.textAlign = 'center';
-  y += 42; x.fillStyle = VANG; x.fillRect(mx - 40, y, 80, 3);
+  const lgH = veLogo(x, mx - 210, y - 30, 420);   // logo mới có slogan, canh giữa thẻ
+  y += lgH - 30 + 22; x.fillStyle = VANG; x.fillRect(mx - 40, y, 80, 3);
   if (o.tag) { y += 40; x.font = F(700, 24); x.letterSpacing = '3px'; x.fillStyle = KEM; x.fillText(String(o.tag).toUpperCase(), mx, y); x.letterSpacing = '0px'; }
   // tiêu đề 2 dòng
   x.font = F(800, s);
