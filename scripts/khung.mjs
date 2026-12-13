@@ -164,16 +164,17 @@ export async function infoWeb(o) {
   for (let j = 0; j <= H; j += 40) { x.beginPath(); x.moveTo(0, j + .5); x.lineTo(W, j + .5); x.stroke(); }
   const L = 64; x.textBaseline = 'middle';
   if (o.nhan) { x.font = F(700, 15); x.letterSpacing = '2.5px'; const tag = String(o.nhan).toUpperCase(), tw = x.measureText(tag).width + 28;
-    rr(L, 40, tw, 34, 4); x.strokeStyle = '#BCA885'; x.lineWidth = 1.5; x.stroke(); x.fillStyle = GOLD; x.fillText(tag, L + 14, 57); x.letterSpacing = '0px'; }
+    rr(W - L - tw, 40, tw, 34, 4); x.strokeStyle = '#BCA885'; x.lineWidth = 1.5; x.stroke(); x.fillStyle = GOLD; x.fillText(tag, W - L - tw + 14, 57); x.letterSpacing = '0px'; }
+  veLogo(x, L, 34, 230, false, true);   // 13/12/2026 (Boss): logo gọn ở góc trên trái, nhãn chủ đề góc trên phải
   // tiêu đề 1–2 dòng, chữ cuối vàng
   let size = 38; x.font = F(800, size); const td = String(o.tieuDe || '').toUpperCase();
   const tach = (s, max) => { const w = s.split(/\s+/), out = []; let l = ''; for (const t of w) { const n = l ? l + ' ' + t : t; if (x.measureText(n).width > max && l) { out.push(l); l = t; } else l = n; } if (l) out.push(l); return out; };
   let dong = tach(td, W - 2 * L); while (dong.length > 2 && size > 28) { size -= 2; x.font = F(800, size); dong = tach(td, W - 2 * L); }
-  let y = 116; dong.slice(0, 2).forEach((s, i, a) => { x.fillStyle = i === a.length - 1 ? GOLD : '#FFFFFF'; x.fillText(s, L, y); y += Math.round(size * 1.32); });
+  let y = 136; dong.slice(0, 2).forEach((s, i, a) => { x.fillStyle = i === a.length - 1 ? GOLD : '#FFFFFF'; x.fillText(s, L, y); y += Math.round(size * 1.32); });
   // các ý: 2 cột
-  const top = Math.max(y + 20, 160), items = (o.cacY || []).slice(0, 6), cot = items.length > 3 ? 2 : 1;
-  const gap = 20, cw = (W - 2 * L - gap * (cot - 1)) / cot, hang = Math.ceil(items.length / cot), vung = H - 116 - top, ch = Math.min(128, (vung - gap * (hang - 1)) / hang);
-  const Y = top + Math.min(36, Math.max(0, (vung - (ch * hang + gap * (hang - 1))) / 2));   // khối ý đặt gần tiêu đề, không để khoảng trống lớn
+  const top = Math.max(y + 4, 150), items = (o.cacY || []).slice(0, 6), cot = items.length > 3 ? 2 : 1;
+  const gap = 20, cw = (W - 2 * L - gap * (cot - 1)) / cot, hang = Math.ceil(items.length / cot), vung = H - 116 - top, ch = Math.min(150, (vung - gap * (hang - 1)) / hang);
+  const Y = top + Math.min(60, Math.max(0, (vung - (ch * hang + gap * (hang - 1))) / 2));   // khối ý đặt gần tiêu đề, không để khoảng trống lớn
   items.forEach((it, i) => {
     const cX = L + (i % cot) * (cw + gap), cY = Y + Math.floor(i / cot) * (ch + gap);
     rr(cX, cY, cw, ch, 12); x.fillStyle = '#FFFFFF'; x.fill();
@@ -186,8 +187,7 @@ export async function infoWeb(o) {
   });
   // chân ảnh
   x.strokeStyle = '#555955'; x.lineWidth = 1; x.beginPath(); x.moveTo(L, H - 88.5); x.lineTo(W - L, H - 88.5); x.stroke();
-  veLogo(x, L, H - 68, 230, false, true);   // bản gọn, không slogan
-  x.textBaseline = 'alphabetic'; x.textAlign = 'right'; x.font = F(700, 20); x.fillStyle = GOLD; const num = '0932 668 642'; x.fillText(num, W - L, H - 40);
+  x.textBaseline = 'alphabetic'; x.font = F(500, 18); x.fillStyle = '#FFFFFF'; x.fillText('www.onioffice.vn · sales@onioffice.vn', L, H - 40); x.textAlign = 'right'; x.font = F(700, 20); x.fillStyle = GOLD; const num = '0932 668 642'; x.fillText(num, W - L, H - 40);
   const nw = x.measureText(num).width; x.font = F(500, 20); x.fillStyle = '#FFFFFF'; x.fillText('Hotline/Zalo ', W - L - nw, H - 40); x.textAlign = 'left';
   return c.toBuffer('image/jpeg', 90);
 }
