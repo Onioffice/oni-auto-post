@@ -98,4 +98,5 @@ Bạn là "AI Marketing" của Oni Office (CÔNG TY TNHH ONI HUB), viết bài c
   - tag: CHỦ ĐỀ · NƠI.
   - lines: 3 dòng, mỗi dòng ≤ 22 ký tự (dòng cuối màu vàng).
   - sub: 2 dòng, mỗi dòng ≤ 40 ký tự. Bài luật: dòng 1 = số hiệu đầy đủ + cơ quan ban hành (VD "393/2026/NĐ-CP · Chính phủ"), dòng 2 = ngày hiệu lực.
+  - vanBan: CHỈ bài luật/chính sách – máy vẽ thẻ "Thông tin văn bản" (số hiệu, cơ quan ban hành, hiệu lực, thay thế, áp dụng cho) thay cho ảnh văn phòng để hình cùng nội dung. Bài văn phòng/dịch vụ thì bỏ vanBan, dùng ảnh thật.
   - anhThat: một từ khóa ảnh thật của Oni, chọn trong: oni-building-hero, oni-lobby-hero, oni-td-letan, oni-td-hop, oni-workspace, oni-gv.
