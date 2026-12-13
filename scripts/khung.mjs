@@ -11,7 +11,8 @@ const FONTS = ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold', 'MediumItal
 // logoImg = bản nền tối (chữ bạc sáng), logoSang = bản nền sáng (chữ bạc xám). Tỉ lệ ~4,45 : 1.
 // Khung nhỏ/ngang (ảnh website, hình trong bài): dùng logo GỌN không slogan (Boss chốt 13/12 – slogan nhỏ quá không đọc được thì bỏ).
 const LOGO_TOI = path.resolve('assets/ref/logo-nentoi.png'), LOGO_SANG = path.resolve('assets/ref/logo-nensang.png');
-const GON_TOI = path.resolve('assets/ref/logo-gon-nentoi.png'), GON_SANG = path.resolve('assets/ref/logo-gon-nensang.png');
+// 13/12/2026 chiều: Boss chốt logo góc = logo TRÒN (nền navy, viền trắng + vàng) kèm chữ ONI OFFICE (nền tối chữ bạc sáng, nền sáng chữ navy)
+const GON_TOI = path.resolve('assets/ref/logo-tron-chu-nentoi.png'), GON_SANG = path.resolve('assets/ref/logo-tron-chu-nensang.png');
 let sanSang = false, logoImg = null, logoSang = null, gonToi = null, gonSang = null;
 export const veLogo = (x, X, Y, w, nenSang = false, gon = false) => { const lg = gon ? (nenSang ? gonSang : gonToi) || logoImg : nenSang ? (logoSang || logoImg) : logoImg; if (!lg) return 0; const h = w * lg.height / lg.width; x.drawImage(lg, X, Y, w, h); return h; };
 
@@ -53,9 +54,9 @@ export async function khungFB(o) {
   for (let gy = 70; gy < 200; gy += 22) for (let gx = 860; gx < 1060; gx += 22) { x.beginPath(); x.arc(gx, gy, 2, 0, 7); x.fill(); }
   const L = 54;
   // logo mới đủ biểu tượng + chữ + slogan (rộng 470px để slogan đọc được trên điện thoại)
-  veLogo(x, L, 46, 470, kem);
+  veLogo(x, L, 44, 330, kem, true);
   x.textBaseline = 'top';
-  x.font = F(600, 21); let pill = String(o.pill || ''); while (x.measureText(pill).width + 44 > W - 2 * L - 470 - 30 && pill.length > 4) pill = pill.slice(0, -1); o.pill = pill; const pw = x.measureText(o.pill).width + 44;
+  x.font = F(600, 21); let pill = String(o.pill || ''); while (x.measureText(pill).width + 44 > W - 2 * L - 330 - 30 && pill.length > 4) pill = pill.slice(0, -1); o.pill = pill; const pw = x.measureText(o.pill).width + 44;
   rr(W - L - pw, 76, pw, 44, 22); x.fillStyle = kem ? '#FFFFFF' : 'rgb(12,24,52)'; x.fill(); x.strokeStyle = GOLD; x.lineWidth = 2; x.stroke();
   x.fillStyle = GOLD_L; x.fillText(o.pill, W - L - pw + 22, 86);
   x.font = 'italic ' + F(500, 31); x.fillStyle = GOLD_T; x.fillText(o.eyebrow || '', L, 206);
@@ -114,7 +115,7 @@ export async function mauA(o, photoBuf) {
   for (let j = 0; j <= H; j += 40) { x.beginPath(); x.moveTo(0, j + .5); x.lineTo(W, j + .5); x.stroke(); }
   const L = 72;
   // 13/12/2026 (Boss): logo lên góc trên trái (bản gọn không slogan), nhãn chủ đề dưới logo; chân ảnh chỉ còn liên hệ.
-  veLogo(x, L, 40, 270, false, true);
+  veLogo(x, L, 36, 250, false, true);
   x.font = F(700, 16); x.letterSpacing = '2.5px'; const tag = String(o.tag || '').toUpperCase(), tw = x.measureText(tag).width + 30;
   if (tag) { rr(L, 118, tw, 37, 4); x.strokeStyle = '#BCA885'; x.lineWidth = 1.6; x.stroke(); }
   x.fillStyle = GOLD; x.textBaseline = 'middle'; if (tag) x.fillText(tag, L + 15, 137); x.letterSpacing = '0px';
@@ -165,7 +166,7 @@ export async function infoWeb(o) {
   const L = 64; x.textBaseline = 'middle';
   if (o.nhan) { x.font = F(700, 15); x.letterSpacing = '2.5px'; const tag = String(o.nhan).toUpperCase(), tw = x.measureText(tag).width + 28;
     rr(W - L - tw, 40, tw, 34, 4); x.strokeStyle = '#BCA885'; x.lineWidth = 1.5; x.stroke(); x.fillStyle = GOLD; x.fillText(tag, W - L - tw + 14, 57); x.letterSpacing = '0px'; }
-  veLogo(x, L, 34, 230, false, true);   // 13/12/2026 (Boss): logo gọn ở góc trên trái, nhãn chủ đề góc trên phải
+  veLogo(x, L, 30, 230, false, true);   // 13/12/2026 (Boss): logo gọn ở góc trên trái, nhãn chủ đề góc trên phải
   // tiêu đề 1–2 dòng, chữ cuối vàng
   let size = 38; x.font = F(800, size); const td = String(o.tieuDe || '').toUpperCase();
   const tach = (s, max) => { const w = s.split(/\s+/), out = []; let l = ''; for (const t of w) { const n = l ? l + ' ' + t : t; if (x.measureText(n).width > max && l) { out.push(l); l = t; } else l = n; } if (l) out.push(l); return out; };
