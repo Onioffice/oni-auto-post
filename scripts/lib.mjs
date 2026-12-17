@@ -100,6 +100,8 @@ export async function claude({ system, messages, max_tokens = 8000, tools, model
   }
   return claude1({ system, messages, max_tokens, tools, model: MODEL });
 }
+// Viết bài dài có thể quá 5 phút mới trả lời → bỏ giới hạn chờ mặc định của fetch
+const KHONG_HEN_GIO = await import('undici').then(u => new u.Agent({ headersTimeout: 0, bodyTimeout: 0 })).catch(() => undefined);
 async function claude1({ system, messages, max_tokens, tools, model }) {
   for (let lan = 1; lan <= 3; lan++) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -109,6 +111,11 @@ async function claude1({ system, messages, max_tokens, tools, model }) {
     });
     const j = await r.json();
     if (r.ok) {
+      // 17/12/2026: mô hình mới có suy nghĩ (thinking) tính vào max_tokens → bài bị cắt giữa chừng, JSON hỏng. Hết chỗ thì gấp đôi rồi hỏi lại.
+      if (j.stop_reason === 'max_tokens' && lan < 3 && max_tokens < 64000) {
+        console.error(`Claude hết chỗ viết (${max_tokens} token) – thử lại với ${Math.min(max_tokens * 2, 64000)}`, JSON.stringify(j.usage || {}));
+        max_tokens = Math.min(max_tokens * 2, 64000); continue;
+      }
       const txt = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n');
       if (txt.trim() || lan === 3) { if (!txt.trim()) console.error('Claude trả rỗng:', j.stop_reason, JSON.stringify(j.usage || {}), (j.content || []).map(b => b.type).join(',')); return txt; }
       console.error('Claude trả rỗng, thử lại:', j.stop_reason, JSON.stringify(j.usage || {}), (j.content || []).map(b => b.type).join(','));
