@@ -66,7 +66,7 @@ export const tuKhoa = s => String(s || '').replace(/đ/g, 'd').replace(/Đ/g, 'D
 export function giongNhau(a, b) { const A = new Set(tuKhoa(a)), B = new Set(tuKhoa(b)); if (!A.size || !B.size) return 0; let c = 0; A.forEach(w => { if (B.has(w)) c++; }); return c / new Set([...A, ...B]).size; }
 // Tiêu đề bài đã lên website (100 bài gần nhất) – để không đăng lại chủ đề đã có trên web, kể cả bài đăng tay
 export async function wpTieuDeDaDang() {
-  try { const r = await fetch(env('WP_URL').replace(/\/$/, '') + '/wp-json/wp/v2/posts?per_page=100&status=publish&_fields=id,date,link,title'); if (!r.ok) return []; return (await r.json()).map(x => ({ tieude: String(x.title?.rendered || '').replace(/<[^>]+>/g, '').replace(/&#8211;/g, '–').replace(/&amp;/g, '&'), ngay: String(x.date || '').slice(0, 10), link: x.link })); } catch { return []; }
+  try { return ((await crm('/api/webtin')).posts || []).map(x => ({ tieude: x.tieude, ngay: x.ngay, link: x.link })); } catch { return []; }
 }
 export const layBai = async () => (await kho('/api/posts')).posts || [];
 export const themBai = posts => kho('/api/posts', { method: 'POST', body: JSON.stringify({ posts }) });
@@ -153,7 +153,14 @@ const wpUrl = d => env('WP_URL').replace(/\/$/, '') + '/wp-json/wp/v2' + d;
 // 27/12/2026: website onioffice.vn đã chuyển sang onioffice.com, chạy bản tĩnh trên VPS (Boss chốt: không dùng WordPress nữa)
 // → không còn /wp-json để tải hình. Hình bài mạng xã hội tải lên kho ảnh CRM (bucket công khai mkt-phac-thao), lấy link công khai crm.onioffice.com.
 const CRM_GOC = 'https://crm.onioffice.com';
+// Hình PNG đổi sang JPG chất lượng 90 trước khi cất (nhẹ hơn ~4–5 lần, Facebook/Instagram nhận tốt) – Boss lo dung lượng VPS 27/12.
+async function sangJpg(buf) {
+  try { const { createCanvas, loadImage } = await import('@napi-rs/canvas'); const im = await loadImage(buf); const c = createCanvas(im.width, im.height), g = c.getContext('2d');
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, im.width, im.height); g.drawImage(im, 0, 0); return await c.encode('jpeg', 90); }
+  catch (e) { console.error('Không đổi được sang JPG, giữ PNG:', e.message); return null; }
+}
 export async function wpTaiAnh(buf, tenFile, alt, loai = 'image/png') {
+  if (!/jpe?g/.test(loai)) { const j = await sangJpg(buf); if (j && j.length < buf.length) { buf = j; loai = 'image/jpeg'; } }
   const ten = 'bai/' + new Date().toISOString().slice(0, 7) + '/' + String(tenFile).replace(/[^a-zA-Z0-9_.-]/g, '-').replace(/\.(jpe?g|png|webp)$/i, '') + '-' + Date.now().toString(36) + (/jpe?g/.test(loai) ? '.jpg' : '.png');
   const j = await crm('/api/anh', { method: 'POST', body: JSON.stringify({ ten, b64: Buffer.from(buf).toString('base64') }) });
   if (!j.url) throw new Error('Tải ảnh lên kho CRM lỗi: không có link');
@@ -180,10 +187,12 @@ export async function wpTimAnh(tu) {
   const co = u => { const m = u.match(/-(\d+)x\d+\.\w+$/); return m ? +m[1] : 99999; };
   return ds.sort((a, b) => co(b) - co(a));
 }
-export async function wpDangBai({ tieude, html, anhId, ngay }) {
-  const r = await fetch(wpUrl('/posts'), { method: 'POST', headers: { authorization: wpAuth(), 'content-type': 'application/json' },
-    body: JSON.stringify({ title: tieude, content: html, status: 'publish', featured_media: anhId || undefined, ...(ngay ? { date: ngay } : {}) }) });
-  const j = await r.json(); if (!r.ok || !j.id) throw new Error('Đăng bài website lỗi: ' + (j.message || r.status));
+// 27/12/2026: web mới onioffice.com (bản tĩnh trên VPS) – bài lưu ở CRM, hàm web-tin hiển thị tại https://onioffice.com/tin/<slug>/
+// (cùng giao diện bài cũ, tự hiện ở trang Tin tức). anh = link hình đại diện (kho ảnh CRM).
+export async function webTinSan() { try { await crm('/api/webtin/san'); return true; } catch { return false; } }
+export async function wpDangBai({ tieude, html, anh, ngay, ma }) {
+  const j = await crm('/api/webtin', { method: 'POST', body: JSON.stringify({ tieude, html, anh: anh || '', ngay, ma }) });
+  if (!j.link) throw new Error('Đăng bài website lỗi: ' + (j.loi || 'không có link'));
   return j.link;
 }
 

@@ -3,7 +3,7 @@
 // Mỗi lần chạy: tìm khung trống → 1) tìm tin & xu hướng → 2) lên ý tưởng → 3) viết kịch bản → 4) kiểm lỗi chữ
 // → 5) thiết kế hình → 6) kiểm lỗi hình → 7) xếp lịch → bài vào "Chờ duyệt" để chị duyệt (có nút duyệt hàng loạt).
 // `node scripts/vonglap.mjs --kiem` chỉ đếm khung trống (không cần cài gói) để GitHub quyết định có chạy tiếp không.
-import { homNay, layMK, opMK, ghiLoi, layCaiDat, ghiNhatKy, dungTin } from './lib.mjs';
+import { homNay, layMK, opMK, ghiLoi, layCaiDat, ghiNhatKy, dungTin, webTinSan } from './lib.mjs';
 
 // Mỗi kênh mạng xã hội 3 bài/ngày, 3 chủ đề khác nhau (chị chốt 09/11/2026 03:01)
 const MXH = [['08:00', 'Threads'], ['13:00', 'Threads'], ['18:00', 'Threads'],
@@ -12,9 +12,8 @@ const MXH = [['08:00', 'Threads'], ['13:00', 'Threads'], ['18:00', 'Threads'],
   ['11:00', 'Instagram'], ['14:00', 'Instagram'], ['19:00', 'Instagram'],
   ['08:00', 'Zalo'], ['16:00', 'Zalo'], ['21:00', 'Zalo']];
 // Website: 13/12/2026 Boss chốt giảm từ 16 bài/ngày xuống 1 bài/ngày (09:00) – ít mà chất, không lặp chủ đề.
-// 27/12/2026: website chuyển sang onioffice.com bản tĩnh trên VPS, không còn cổng đăng bài WordPress → tạm dừng soạn bài Website
-// cho tới khi web mới có cách nhận bài. Bật lại: WEB = [['09:00', 'Website']].
-const WEB = [];
+// 27/12/2026: web onioffice.com bản tĩnh trên VPS – bài Website lưu ở CRM (hàm web-tin). Máy chủ chưa cài thì tự bỏ khung Website.
+const WEB = [['09:00', 'Website']];
 export const LICH = [...WEB, ...MXH].sort((x, y) => x[0].localeCompare(y[0]) || (x[1] === 'Website' ? -1 : 1));
 const MOI_LAN = Number(process.env.MOI_LAN || 3);          // mỗi lần chạy làm tối đa 3 bài (giữ chi phí và thời gian)
 const gioVN = () => new Date(Date.now() + 7 * 3600e3);
@@ -45,7 +44,8 @@ export function khungTrong(posts, hang = [], han = 30) {
 
 async function main() {
   const [M, cd] = await Promise.all([layMK(), layCaiDat()]);
-  const trong = khungTrong(M.posts || [], [], 30);
+  const webSan = await webTinSan();
+  const trong = khungTrong(M.posts || [], [], 30).filter(k => k.kenh !== 'Website' || webSan);
   if (process.argv.includes('--kiem')) { console.log(trong.length); return; }
   if (cd.vonglap === false) { console.log('Chị đang tắt vòng lặp.'); return; }
   if (!trong.length) { console.log('24 giờ tới đã đủ bài.'); return; }
