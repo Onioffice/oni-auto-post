@@ -12,7 +12,9 @@ const MXH = [['08:00', 'Threads'], ['13:00', 'Threads'], ['18:00', 'Threads'],
   ['11:00', 'Instagram'], ['14:00', 'Instagram'], ['19:00', 'Instagram'],
   ['08:00', 'Zalo'], ['16:00', 'Zalo'], ['21:00', 'Zalo']];
 // Website: 13/12/2026 Boss chốt giảm từ 16 bài/ngày xuống 1 bài/ngày (09:00) – ít mà chất, không lặp chủ đề.
-const WEB = [['09:00', 'Website']];
+// 27/12/2026: website chuyển sang onioffice.com bản tĩnh trên VPS, không còn cổng đăng bài WordPress → tạm dừng soạn bài Website
+// cho tới khi web mới có cách nhận bài. Bật lại: WEB = [['09:00', 'Website']].
+const WEB = [];
 export const LICH = [...WEB, ...MXH].sort((x, y) => x[0].localeCompare(y[0]) || (x[1] === 'Website' ? -1 : 1));
 const MOI_LAN = Number(process.env.MOI_LAN || 3);          // mỗi lần chạy làm tối đa 3 bài (giữ chi phí và thời gian)
 const gioVN = () => new Date(Date.now() + 7 * 3600e3);

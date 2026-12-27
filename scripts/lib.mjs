@@ -150,16 +150,35 @@ export function layJSON(text) {
 // ---------- WordPress (onioffice.vn) ----------
 const wpAuth = () => 'Basic ' + Buffer.from(env('WP_USERNAME') + ':' + env('WP_APP_PASSWORD').replace(/\s+/g, '')).toString('base64');
 const wpUrl = d => env('WP_URL').replace(/\/$/, '') + '/wp-json/wp/v2' + d;
+// 27/12/2026: website onioffice.vn đã chuyển sang onioffice.com, chạy bản tĩnh trên VPS (Boss chốt: không dùng WordPress nữa)
+// → không còn /wp-json để tải hình. Hình bài mạng xã hội tải lên kho ảnh CRM (bucket công khai mkt-phac-thao), lấy link công khai crm.onioffice.com.
+const CRM_GOC = 'https://crm.onioffice.com';
 export async function wpTaiAnh(buf, tenFile, alt, loai = 'image/png') {
-  const r = await fetch(wpUrl('/media'), { method: 'POST', headers: { authorization: wpAuth(), 'content-type': loai, 'content-disposition': `attachment; filename="${tenFile}"` }, body: buf });
-  const j = await r.json();
-  if (!r.ok || !j.id) throw new Error('Tải ảnh lên website lỗi: ' + (j.message || r.status));
-  if (alt) await fetch(wpUrl('/media/' + j.id), { method: 'POST', headers: { authorization: wpAuth(), 'content-type': 'application/json' }, body: JSON.stringify({ alt_text: alt }) });
-  return { id: j.id, url: j.source_url };
+  const ten = 'bai/' + new Date().toISOString().slice(0, 7) + '/' + String(tenFile).replace(/[^a-zA-Z0-9_.-]/g, '-').replace(/\.(jpe?g|png|webp)$/i, '') + '-' + Date.now().toString(36) + (/jpe?g/.test(loai) ? '.jpg' : '.png');
+  const j = await crm('/api/anh', { method: 'POST', body: JSON.stringify({ ten, b64: Buffer.from(buf).toString('base64') }) });
+  if (!j.url) throw new Error('Tải ảnh lên kho CRM lỗi: không có link');
+  const i = j.url.indexOf('/storage/v1/');
+  return { id: null, url: i >= 0 ? CRM_GOC + j.url.slice(i) : j.url };
 }
-export async function wpTimAnh(tu) { // ảnh thật của Oni trong thư viện website
-  const r = await fetch(wpUrl('/media?per_page=20&search=' + encodeURIComponent(tu)), { headers: { authorization: wpAuth() } });
-  const a = await r.json(); return Array.isArray(a) ? a.filter(x => /^image\//.test(x.mime_type)).map(x => x.source_url) : [];
+// Ảnh thật của Oni: website tĩnh onioffice.com vẫn giữ thư mục wp-content/uploads → đọc link ảnh trên các trang web rồi lọc theo tên.
+const WEB_GOC = 'https://onioffice.com';
+let _anhWeb = null;
+async function anhTrenWeb() {
+  if (_anhWeb) return _anhWeb;
+  const trang = ['/', '/gioi-thieu/', '/van-phong-ao/', '/van-phong-ao-go-vap/', '/cho-ngoi-co-dinh/', '/van-phong-tron-goi/', '/van-phong-lam-viec-co-dinh/', '/phong-hop/', '/dat-phong-hop/', '/lien-he/'];
+  const tap = new Set();
+  for (const d of trang) {
+    try { const r = await fetch(WEB_GOC + d); if (!r.ok) continue; const t = await r.text();
+      for (const m of t.matchAll(/(?:https?:\/\/(?:www\.)?onioffice\.(?:com|vn))?\/?wp-content\/uploads\/[^"'\s)?,]+\.(?:jpe?g|png|webp)/gi)) tap.add(WEB_GOC + '/' + m[0].replace(/^https?:\/\/[^/]+\//, '').replace(/^\//, ''));
+    } catch {}
+  }
+  return (_anhWeb = [...tap]);
+}
+export async function wpTimAnh(tu) {
+  const k = String(tu || '').toLowerCase(), ds = (await anhTrenWeb()).filter(u => u.toLowerCase().includes(k));
+  // ưu tiên ảnh cỡ lớn (không có hậu tố -WxH, hoặc 1024 trở lên)
+  const co = u => { const m = u.match(/-(\d+)x\d+\.\w+$/); return m ? +m[1] : 99999; };
+  return ds.sort((a, b) => co(b) - co(a));
 }
 export async function wpDangBai({ tieude, html, anhId, ngay }) {
   const r = await fetch(wpUrl('/posts'), { method: 'POST', headers: { authorization: wpAuth(), 'content-type': 'application/json' },
