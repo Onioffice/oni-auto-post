@@ -127,7 +127,7 @@ function veChan(x) {
   // web + email, canh phải sát QR
   const f3 = W * 0.024, rx = qx - W * 0.03, lh = f3 * 1.5;
   x.textAlign = 'right'; x.font = `500 ${f3}px "Be Vietnam Pro"`; x.fillStyle = '#C3CCE0';
-  x.fillText('onioffice.vn', rx, cy - lh / 2 + f3 * 0.35); x.fillText('sales@onioffice.vn', rx, cy + lh / 2 + f3 * 0.35);
+  x.fillText('www.onioffice.com', rx, cy - lh / 2 + f3 * 0.35); x.fillText('sales@onioffice.vn', rx, cy + lh / 2 + f3 * 0.35);
   x.textAlign = 'left';
 }
 const KEY = process.env.DUNG_LAI ? '' : await khoaGemini(); if (!process.env.DUNG_LAI && !KEY) throw new Error('Thiếu khoá Gemini');

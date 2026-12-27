@@ -89,7 +89,7 @@ export async function khungFB(o) {
   x.font = F(600, 26); x.fillStyle = TXT; x.fillText(o.loc || 'Văn phòng chia sẻ · phòng riêng · phòng họp tại 2 cơ sở', L + 40, ly - 2);
   x.textAlign = 'center'; x.font = F(700, 33); x.fillStyle = GOLD_L; x.fillText(o.cta || 'Liên hệ để được hỗ trợ & nhận báo giá', W / 2, ly + 50); x.textAlign = 'left';
   const fy0 = 1200, fy1 = 1300; rr(L - 8, fy0, W - 2 * L + 16, 100, 26); x.fillStyle = kem ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.047)'; x.fill(); x.strokeStyle = 'rgba(217,178,106,0.7)'; x.lineWidth = 2; x.stroke();
-  const cols = [['phone', '0932 668 642', 'Hotline'], ['globe', 'www.onioffice.vn', 'Website'], ['mail', 'sales@onioffice.vn', 'Email']], colw = (W - 2 * L + 16) / 3;
+  const cols = [['phone', '0932 668 642', 'Hotline'], ['globe', 'www.onioffice.com', 'Website'], ['mail', 'sales@onioffice.vn', 'Email']], colw = (W - 2 * L + 16) / 3;
   cols.forEach(([gph, v, lab], i) => {
     const X = L - 8 + i * colw, cx = X + 42, cy = (fy0 + fy1) / 2;
     x.fillStyle = GOLD; x.beginPath(); x.arc(cx, cy, 28, 0, 7); x.fill(); x.strokeStyle = INK; x.fillStyle = INK; x.lineWidth = 3;
@@ -149,7 +149,7 @@ export async function mauA(o, photoBuf) {
   x.strokeStyle = '#555955'; x.lineWidth = 1; x.beginPath(); x.moveTo(L, 532.5); x.lineTo(W - L, 532.5); x.stroke();
   x.textBaseline = 'alphabetic'; x.font = F(500, 22); x.fillStyle = '#FFFFFF'; const hl = 'Hotline/Zalo '; x.fillText(hl, L, 578);
   x.font = F(700, 22); x.fillStyle = GOLD; x.fillText('0932 668 642', L + x.measureText(hl).width + 2, 578);
-  x.textAlign = 'right'; x.font = F(500, 20); x.fillStyle = '#FFFFFF'; x.fillText('www.onioffice.vn · sales@onioffice.vn', W - L, 578); x.textAlign = 'left';
+  x.textAlign = 'right'; x.font = F(500, 20); x.fillStyle = '#FFFFFF'; x.fillText('www.onioffice.com · sales@onioffice.vn', W - L, 578); x.textAlign = 'left';
   return c.toBuffer('image/jpeg', 90);
 }
 
@@ -188,7 +188,7 @@ export async function infoWeb(o) {
   });
   // chân ảnh
   x.strokeStyle = '#555955'; x.lineWidth = 1; x.beginPath(); x.moveTo(L, H - 88.5); x.lineTo(W - L, H - 88.5); x.stroke();
-  x.textBaseline = 'alphabetic'; x.font = F(500, 18); x.fillStyle = '#FFFFFF'; x.fillText('www.onioffice.vn · sales@onioffice.vn', L, H - 40); x.textAlign = 'right'; x.font = F(700, 20); x.fillStyle = GOLD; const num = '0932 668 642'; x.fillText(num, W - L, H - 40);
+  x.textBaseline = 'alphabetic'; x.font = F(500, 18); x.fillStyle = '#FFFFFF'; x.fillText('www.onioffice.com · sales@onioffice.vn', L, H - 40); x.textAlign = 'right'; x.font = F(700, 20); x.fillStyle = GOLD; const num = '0932 668 642'; x.fillText(num, W - L, H - 40);
   const nw = x.measureText(num).width; x.font = F(500, 20); x.fillStyle = '#FFFFFF'; x.fillText('Hotline/Zalo ', W - L - nw, H - 40); x.textAlign = 'left';
   return c.toBuffer('image/jpeg', 90);
 }
@@ -197,7 +197,7 @@ export async function infoWeb(o) {
 // Khung LinkedIn – dựng lại 09/11/2026 THEO ĐÚNG CÁC BÀI CHỊ ĐÃ ĐĂNG trên LinkedIn (Yoki Nguyễn):
 // 1080×1350 (4:5) · nền = chính ảnh thật làm mờ + phủ nâu ấm · ảnh thật sắc nét ở trên · thẻ nâu bo góc ở dưới:
 // logo + ONI OFFICE nhỏ, gạch vàng, dòng nhỏ in hoa (eyebrow), tiêu đề tiếng Anh trắng + dòng 2 vàng, gạch, dòng phụ tiếng Việt nghiêng,
-// chân "TÂN ĐỊNH · GÒ VẤP · onioffice.vn".  o = { tag, t1, t2, sub }
+// chân "TÂN ĐỊNH · GÒ VẤP · www.onioffice.com".  o = { tag, t1, t2, sub }
 export async function khungLI(o, photoBuf) {
   await chuanBi();
   const W = 1080, H = 1350, c = createCanvas(W, H), x = c.getContext('2d'), rr = (...a) => rrect(x, ...a);
@@ -232,7 +232,7 @@ export async function khungLI(o, photoBuf) {
   if (o.sub) { y += 44; let ss = 30; x.font = F(500, ss, true); while (x.measureText(o.sub).width > CW - 80 && ss > 24) { ss--; x.font = F(500, ss, true); } x.fillStyle = '#FFFFFF'; x.fillText(o.sub, mx, y); }
   // chân: liên hệ rõ, đủ tương phản
   x.fillStyle = 'rgba(240,198,110,0.18)'; rr(CX + 40, CY + CH - 88, CW - 80, 56, 28); x.fill();
-  x.font = F(700, 24); x.fillStyle = '#FFFFFF'; x.fillText('Tân Định · Gò Vấp  |  0932 668 642  |  onioffice.vn', mx, CY + CH - 60);
+  x.font = F(700, 24); x.fillStyle = '#FFFFFF'; x.fillText('Tân Định · Gò Vấp  |  0932 668 642  |  www.onioffice.com', mx, CY + CH - 60);
   x.textAlign = 'left';
   return c.toBuffer('image/png');
 }

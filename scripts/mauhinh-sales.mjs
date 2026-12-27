@@ -127,7 +127,7 @@ async function ghep(m, anh, logo, qr) {
   const fy = 1196; x.fillStyle = K.navy; x.fillRect(0, fy, W, H - fy); x.fillStyle = K.vang; x.fillRect(0, fy, W, 3);
   x.fillStyle = K.vang; x.beginPath(); x.arc(110, fy + 77, 52, 0, Math.PI * 2); x.fill(); x.drawImage(await icon('phone', K.navy, 46), 87, fy + 54);
   x.fillStyle = K.vangS; x.font = F(700, 24); x.fillText('HOTLINE / ZALO', 182, fy + 28); x.fillStyle = '#fff'; x.font = F(800, 56); x.fillText('0932 668 642', 180, fy + 60);
-  x.fillStyle = '#C9D2E6'; x.font = F(600, 26); const wv = 'onioffice.vn', ev = 'sales@onioffice.vn';
+  x.fillStyle = '#C9D2E6'; x.font = F(600, 26); const wv = 'www.onioffice.com', ev = 'sales@onioffice.vn';
   x.fillText(wv, W - 210 - x.measureText(wv).width, fy + 40); x.fillText(ev, W - 210 - x.measureText(ev).width, fy + 86);
   if (qr) { x.fillStyle = '#fff'; rr(x, W - 186, fy + 12, 142, 142, 14); x.fill(); x.drawImage(qr, W - 178, fy + 20, 126, 126); }
   return cv.toBuffer('image/jpeg', 92);
