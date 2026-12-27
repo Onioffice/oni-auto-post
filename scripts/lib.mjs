@@ -66,7 +66,7 @@ export const tuKhoa = s => String(s || '').replace(/đ/g, 'd').replace(/Đ/g, 'D
 export function giongNhau(a, b) { const A = new Set(tuKhoa(a)), B = new Set(tuKhoa(b)); if (!A.size || !B.size) return 0; let c = 0; A.forEach(w => { if (B.has(w)) c++; }); return c / new Set([...A, ...B]).size; }
 // Tiêu đề bài đã lên website (100 bài gần nhất) – để không đăng lại chủ đề đã có trên web, kể cả bài đăng tay
 export async function wpTieuDeDaDang() {
-  try { const r = await fetch(env('WP_URL').replace(/\/$/, '') + '/wp-json/wp/v2/posts?per_page=100&status=publish&_fields=id,date,link,title'); if (!r.ok) return []; return (await r.json()).map(x => ({ tieude: String(x.title?.rendered || '').replace(/<[^>]+>/g, '').replace(/&#8211;/g, '–').replace(/&amp;/g, '&'), ngay: String(x.date || '').slice(0, 10), link: x.link })); } catch { return []; }
+  try { return ((await crm('/api/webtin')).posts || []).map(x => ({ tieude: x.tieude, ngay: x.ngay, link: x.link })); } catch { return []; }
 }
 export const layBai = async () => (await kho('/api/posts')).posts || [];
 export const themBai = posts => kho('/api/posts', { method: 'POST', body: JSON.stringify({ posts }) });
@@ -100,6 +100,8 @@ export async function claude({ system, messages, max_tokens = 8000, tools, model
   }
   return claude1({ system, messages, max_tokens, tools, model: MODEL });
 }
+// Viết bài dài có thể quá 5 phút mới trả lời → bỏ giới hạn chờ mặc định của fetch
+const KHONG_HEN_GIO = await import('undici').then(u => new u.Agent({ headersTimeout: 0, bodyTimeout: 0 })).catch(() => undefined);
 async function claude1({ system, messages, max_tokens, tools, model }) {
   for (let lan = 1; lan <= 3; lan++) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -109,6 +111,11 @@ async function claude1({ system, messages, max_tokens, tools, model }) {
     });
     const j = await r.json();
     if (r.ok) {
+      // 17/12/2026: mô hình mới có suy nghĩ (thinking) tính vào max_tokens → bài bị cắt giữa chừng, JSON hỏng. Hết chỗ thì gấp đôi rồi hỏi lại.
+      if (j.stop_reason === 'max_tokens' && lan < 3 && max_tokens < 64000) {
+        console.error(`Claude hết chỗ viết (${max_tokens} token) – thử lại với ${Math.min(max_tokens * 2, 64000)}`, JSON.stringify(j.usage || {}));
+        max_tokens = Math.min(max_tokens * 2, 64000); continue;
+      }
       const txt = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n');
       if (txt.trim() || lan === 3) { if (!txt.trim()) console.error('Claude trả rỗng:', j.stop_reason, JSON.stringify(j.usage || {}), (j.content || []).map(b => b.type).join(',')); return txt; }
       console.error('Claude trả rỗng, thử lại:', j.stop_reason, JSON.stringify(j.usage || {}), (j.content || []).map(b => b.type).join(','));
@@ -143,21 +150,49 @@ export function layJSON(text) {
 // ---------- WordPress (onioffice.vn) ----------
 const wpAuth = () => 'Basic ' + Buffer.from(env('WP_USERNAME') + ':' + env('WP_APP_PASSWORD').replace(/\s+/g, '')).toString('base64');
 const wpUrl = d => env('WP_URL').replace(/\/$/, '') + '/wp-json/wp/v2' + d;
+// 27/12/2026: website onioffice.vn đã chuyển sang onioffice.com, chạy bản tĩnh trên VPS (Boss chốt: không dùng WordPress nữa)
+// → không còn /wp-json để tải hình. Hình bài mạng xã hội tải lên kho ảnh CRM (bucket công khai mkt-phac-thao), lấy link công khai crm.onioffice.com.
+const CRM_GOC = 'https://crm.onioffice.com';
+// Hình PNG đổi sang JPG chất lượng 90 trước khi cất (nhẹ hơn ~4–5 lần, Facebook/Instagram nhận tốt) – Boss lo dung lượng VPS 27/12.
+async function sangJpg(buf) {
+  try { const { createCanvas, loadImage } = await import('@napi-rs/canvas'); const im = await loadImage(buf); const c = createCanvas(im.width, im.height), g = c.getContext('2d');
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, im.width, im.height); g.drawImage(im, 0, 0); return await c.encode('jpeg', 90); }
+  catch (e) { console.error('Không đổi được sang JPG, giữ PNG:', e.message); return null; }
+}
 export async function wpTaiAnh(buf, tenFile, alt, loai = 'image/png') {
-  const r = await fetch(wpUrl('/media'), { method: 'POST', headers: { authorization: wpAuth(), 'content-type': loai, 'content-disposition': `attachment; filename="${tenFile}"` }, body: buf });
-  const j = await r.json();
-  if (!r.ok || !j.id) throw new Error('Tải ảnh lên website lỗi: ' + (j.message || r.status));
-  if (alt) await fetch(wpUrl('/media/' + j.id), { method: 'POST', headers: { authorization: wpAuth(), 'content-type': 'application/json' }, body: JSON.stringify({ alt_text: alt }) });
-  return { id: j.id, url: j.source_url };
+  if (!/jpe?g/.test(loai)) { const j = await sangJpg(buf); if (j && j.length < buf.length) { buf = j; loai = 'image/jpeg'; } }
+  const ten = 'bai/' + new Date().toISOString().slice(0, 7) + '/' + String(tenFile).replace(/[^a-zA-Z0-9_.-]/g, '-').replace(/\.(jpe?g|png|webp)$/i, '') + '-' + Date.now().toString(36) + (/jpe?g/.test(loai) ? '.jpg' : '.png');
+  const j = await crm('/api/anh', { method: 'POST', body: JSON.stringify({ ten, b64: Buffer.from(buf).toString('base64') }) });
+  if (!j.url) throw new Error('Tải ảnh lên kho CRM lỗi: không có link');
+  const i = j.url.indexOf('/storage/v1/');
+  return { id: null, url: i >= 0 ? CRM_GOC + j.url.slice(i) : j.url };
 }
-export async function wpTimAnh(tu) { // ảnh thật của Oni trong thư viện website
-  const r = await fetch(wpUrl('/media?per_page=20&search=' + encodeURIComponent(tu)), { headers: { authorization: wpAuth() } });
-  const a = await r.json(); return Array.isArray(a) ? a.filter(x => /^image\//.test(x.mime_type)).map(x => x.source_url) : [];
+// Ảnh thật của Oni: website tĩnh onioffice.com vẫn giữ thư mục wp-content/uploads → đọc link ảnh trên các trang web rồi lọc theo tên.
+const WEB_GOC = 'https://onioffice.com';
+let _anhWeb = null;
+async function anhTrenWeb() {
+  if (_anhWeb) return _anhWeb;
+  const trang = ['/', '/gioi-thieu/', '/van-phong-ao/', '/van-phong-ao-go-vap/', '/cho-ngoi-co-dinh/', '/van-phong-tron-goi/', '/van-phong-lam-viec-co-dinh/', '/phong-hop/', '/dat-phong-hop/', '/lien-he/'];
+  const tap = new Set();
+  for (const d of trang) {
+    try { const r = await fetch(WEB_GOC + d); if (!r.ok) continue; const t = await r.text();
+      for (const m of t.matchAll(/(?:https?:\/\/(?:www\.)?onioffice\.(?:com|vn))?\/?wp-content\/uploads\/[^"'\s)?,]+\.(?:jpe?g|png|webp)/gi)) tap.add(WEB_GOC + '/' + m[0].replace(/^https?:\/\/[^/]+\//, '').replace(/^\//, ''));
+    } catch {}
+  }
+  return (_anhWeb = [...tap]);
 }
-export async function wpDangBai({ tieude, html, anhId, ngay }) {
-  const r = await fetch(wpUrl('/posts'), { method: 'POST', headers: { authorization: wpAuth(), 'content-type': 'application/json' },
-    body: JSON.stringify({ title: tieude, content: html, status: 'publish', featured_media: anhId || undefined, ...(ngay ? { date: ngay } : {}) }) });
-  const j = await r.json(); if (!r.ok || !j.id) throw new Error('Đăng bài website lỗi: ' + (j.message || r.status));
+export async function wpTimAnh(tu) {
+  const k = String(tu || '').toLowerCase(), ds = (await anhTrenWeb()).filter(u => u.toLowerCase().includes(k));
+  // ưu tiên ảnh cỡ lớn (không có hậu tố -WxH, hoặc 1024 trở lên)
+  const co = u => { const m = u.match(/-(\d+)x\d+\.\w+$/); return m ? +m[1] : 99999; };
+  return ds.sort((a, b) => co(b) - co(a));
+}
+// 27/12/2026: web mới onioffice.com (bản tĩnh trên VPS) – bài lưu ở CRM, hàm web-tin hiển thị tại https://onioffice.com/tin/<slug>/
+// (cùng giao diện bài cũ, tự hiện ở trang Tin tức). anh = link hình đại diện (kho ảnh CRM).
+export async function webTinSan() { try { await crm('/api/webtin/san'); return true; } catch { return false; } }
+export async function wpDangBai({ tieude, html, anh, ngay, ma }) {
+  const j = await crm('/api/webtin', { method: 'POST', body: JSON.stringify({ tieude, html, anh: anh || '', ngay, ma }) });
+  if (!j.link) throw new Error('Đăng bài website lỗi: ' + (j.loi || 'không có link'));
   return j.link;
 }
 
