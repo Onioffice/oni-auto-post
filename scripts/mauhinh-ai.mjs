@@ -118,7 +118,7 @@ async function ghep(m, anh, lg) {
   x.fillStyle = navy ? K.navy : K.kem; x.fillText(m.cta, tx + (doc ? 32 : 22), ty + (doc ? 16 : 12));
   // chân
   x.font = F(600, doc ? 22 : 15); x.fillStyle = navy ? K.vang2 : K.navy;
-  const chan = '0932 668 642  ·  onioffice.vn';
+  const chan = '0932 668 642  ·  www.onioffice.com';
   if (doc) x.fillText(chan, W - 70 - x.measureText(chan).width, ty + 20); else x.fillText(chan, tx, H - 52 - 18);
   return cv.toBuffer('image/jpeg', 92);
 }

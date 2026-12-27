@@ -17,7 +17,7 @@ const LUAT_STUDIO = `QUY TẮC KHÓA CỨNG ONI STUDIO (Giám đốc chốt 22/1
 - Khung bìa 1,5 giây: nhãn vàng (kicker, CHỮ IN HOA) + tiêu đề 2 dòng + dòng nhấn vàng (chỉ ghi giá/ưu đãi khi Giám đốc đã đưa số; giá chưa VAT phải ghi "chưa gồm VAT"; không có số thì để trống).
 - Mỗi cảnh 1 clip Veo có NGƯỜI CHUYỂN ĐỘNG tự nhiên; kicker in hoa; tiêu đề ≤50 ký tự; dòng phụ ≤90 ký tự; cảnh cuối là thẻ liên hệ (isCta).
 - Tên cơ sở chỉ ghi: "Oni Office Tân Định – Trung tâm Quận 1 cũ" và "Oni Office Gò Vấp – KDC CityLand Park Hills" ("Quận 1 cũ" cùng 1 dòng). KHÔNG số nhà, tên đường.
-- Dải liên hệ cố định: onioffice.vn ◆ sales@onioffice.vn ◆ Hotline 0932 668 642.
+- Dải liên hệ cố định: www.onioffice.com ◆ sales@onioffice.vn ◆ Hotline 0932 668 642.
 - KHÔNG ghi nhãn AI trên hình, phụ đề, lời đọc ("Nội dung do AI tạo", "ảnh minh họa"…). Không viết "ảnh thật", "quay trực tiếp tại…"; không tả tiện ích Oni không có.
 - Từ cấm: cam kết 100%, rẻ nhất, duy nhất, kiếm tiền, làm giàu, tốt nhất Việt Nam, lừa đảo, đối thủ, tên đối thủ, số 1, hàng đầu, "tư vấn pháp lý/luật/thuế" (chỉ nói "hỗ trợ thủ tục").
 - Nên dùng: Tối ưu chi phí vận hành, Nâng tầm hình ảnh doanh nghiệp, Không gian truyền cảm hứng tại trung tâm, Linh hoạt mở rộng quy mô, chi phí minh bạch, thủ tục pháp lý rõ ràng.

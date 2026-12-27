@@ -23,7 +23,7 @@ const LUAT_THIET_KE = `LUẬT THIẾT KẾ PHÁC THẢO ONI OFFICE:
 - Khung dọc 9:16 (1080x1920). Màu Oni Studio: navy #0C1830, kem #F6EDDC, vàng đồng #C9A878, đồng ấm #7A5A1E; phông Be Vietnam Pro đậm. Bố cục chuẩn Studio: logo slogan trên tấm navy góc trên trái, nhãn vàng dưới logo, tiêu đề phần trên (không che mặt nhân vật), phụ đề giữa–dưới, dải liên hệ bo tròn sát chân. Không ghi số nhà, tên đường; chỉ tên cơ sở Oni Office Tân Định / Oni Office Gò Vấp.
 - Văn phòng sáng, hiện đại, gọn; nhân vật AI mặc đồ công sở Việt Nam; KHÔNG đóng vai khách thật, không mặt/tên/logo người hay công ty có thật.
 - Chữ trên hình tối đa 2 dòng, 3–7 chữ/dòng, đặt ở vùng an toàn (không sát mép, tránh 1/5 dưới cùng vì nút TikTok che).
-- Cảnh hook: chữ to, tương phản mạnh, chuyển động nhanh. Cảnh cuối: logo Oni + Hotline/Zalo 0932 668 642 + onioffice.vn.
+- Cảnh hook: chữ to, tương phản mạnh, chuyển động nhanh. Cảnh cuối: logo Oni + Hotline/Zalo 0932 668 642 + www.onioffice.com.
 - Không ghi giá, ưu đãi; không từ tuyệt đối; không nói "tư vấn pháp lý", chỉ "hỗ trợ thủ tục".
 - "prompt_anh" viết tiếng Anh cho công cụ vẽ ảnh AI: không chữ, không logo trong ảnh, vertical 9:16.`;
 
@@ -119,7 +119,7 @@ async function vePhacThao(c, tk, i, n, logo) {
   if (i === n - 1) {
     x.fillStyle = 'rgba(24,32,58,0.92)'; x.fillRect(FX, FY + FH - 190, FW, 190);
     if (logo) { const h = 90, w = logo.width * h / logo.height; x.drawImage(logo, FX + 40, FY + FH - 150, w, h); }
-    x.font = F(800, 42); x.fillStyle = '#FFE38A'; x.textAlign = 'right'; x.fillText('0932 668 642', FX + FW - 40, FY + FH - 160); x.font = F(500, 30); x.fillStyle = '#fff'; x.fillText('Zalo · onioffice.vn', FX + FW - 40, FY + FH - 100); x.textAlign = 'left';
+    x.font = F(800, 42); x.fillStyle = '#FFE38A'; x.textAlign = 'right'; x.fillText('0932 668 642', FX + FW - 40, FY + FH - 160); x.font = F(500, 30); x.fillStyle = '#fff'; x.fillText('Zalo · www.onioffice.com', FX + FW - 40, FY + FH - 100); x.textAlign = 'left';
   }
   // Ghi chú thiết kế
   let y = FY + FH + 40; const ghi = [

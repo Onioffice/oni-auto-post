@@ -12,7 +12,7 @@ Optimal – Network – Innovation
 Giải pháp tối ưu chi phí cho doanh nghiệp hiện đại.
 📍 CS1: 01 Nguyễn Văn Nguyễn, P. Tân Định, TP.HCM
 📍 CS2: 70 Đường số 8, KDC CityLand Park Hills, P. Gò Vấp, TP.HCM
-🌐 onioffice.vn
+🌐 www.onioffice.com
 📧 sales@onioffice.vn
 📞 Hotline & Zalo: 0932 668 642`;
 

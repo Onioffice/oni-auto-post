@@ -62,7 +62,7 @@ async function themAnhTrongBai(html) {
     .replace(/<ol(?![^>]*class=)([^>]*)>/gi, '<ol class="wp-block-list"$1>');
   // mỗi khối cách nhau 1 dòng trống như bài soạn bằng trình soạn WordPress
   out = out.replace(/>\s*(<(?:p|h2|h3|ul|ol)\b)/gi, '>\n\n\n\n$1').trim();
-  if (!/Liên hệ ngay:/.test(out)) out += `\n\n\n\n<p class="has-white-color has-text-color has-background has-link-color wp-block-paragraph wp-elements-1" style="background-color: #13203a;"><strong style="color:#ffffff">Liên hệ ngay:</strong><br>Hotline: <a href="tel:0932668642" style="color:#ffffff">0932 668 642</a><br>Email: <a href="mailto:sales@onioffice.vn" style="color:#ffffff">sales@onioffice.vn</a><br>CS1: 01 Nguyễn Văn Nguyễn, P. Tân Định, TP. Hồ Chí Minh<br>CS2: 70 Đường số 8, KDC CityLand Park Hills, P. Gò Vấp, TP. Hồ Chí Minh<br>Website: <a href="https://onioffice.vn" style="color:#ffffff">onioffice.vn</a></p>`;
+  if (!/Liên hệ ngay:/.test(out)) out += `\n\n\n\n<p class="has-white-color has-text-color has-background has-link-color wp-block-paragraph wp-elements-1" style="background-color: #13203a;"><strong style="color:#ffffff">Liên hệ ngay:</strong><br>Hotline: <a href="tel:0932668642" style="color:#ffffff">0932 668 642</a><br>Email: <a href="mailto:sales@onioffice.vn" style="color:#ffffff">sales@onioffice.vn</a><br>CS1: 01 Nguyễn Văn Nguyễn, P. Tân Định, TP. Hồ Chí Minh<br>CS2: 70 Đường số 8, KDC CityLand Park Hills, P. Gò Vấp, TP. Hồ Chí Minh<br>Website: <a href="https://www.onioffice.com" style="color:#ffffff">www.onioffice.com</a></p>`;
   return out;
 }
 
@@ -77,7 +77,7 @@ async function kiemHinh(png, kenh, mime = 'image/png', lan = 1, model) {
 1) Chính tả tiếng Việt và dấu trong mọi chữ trên hình.
 2) Xem như trên màn hình điện thoại: chữ đọc rõ, thoáng; giãn dòng tối thiểu 1,2; dấu tiếng Việt không chạm dòng trên/dưới; không chồng chữ, không tràn ra ngoài khung hay thẻ.
 7) Không có chữ "Hình ảnh minh họa"; ảnh thật (nếu có) rõ nét, không méo, không đổi màu lạ; logo và chữ trên tường trong ảnh vẫn nhìn rõ.
-3) LOGO (Boss chốt 13/12/2026): góc ảnh dùng logo TRÒN nền navy viền trắng + vàng, tòa nhà vàng 4 khối bên trong, kèm chữ ONI OFFICE bên phải (bạc sáng trên nền tối, navy trên nền sáng); LinkedIn, poster, bảng giá dùng logo tròn CÓ slogan OPTIMAL · NETWORK · INNOVATION (chữ vàng đồng, đậm). Logo không bị cắt, che, méo. ${kenh === 'Website' ? 'Logo ở góc trên trái; chân ảnh có Hotline/Zalo 0932 668 642, www.onioffice.vn, sales@onioffice.vn.' : kenh === 'LinkedIn' ? 'Logo nằm giữa thẻ nâu; chân thẻ có 0932 668 642 và onioffice.vn.' : 'Logo ở góc trên trái; chân ảnh có 0932 668 642, www.onioffice.vn, sales@onioffice.vn.'}
+3) LOGO (Boss chốt 13/12/2026): góc ảnh dùng logo TRÒN nền navy viền trắng + vàng, tòa nhà vàng 4 khối bên trong, kèm chữ ONI OFFICE bên phải (bạc sáng trên nền tối, navy trên nền sáng); LinkedIn, poster, bảng giá dùng logo tròn CÓ slogan OPTIMAL · NETWORK · INNOVATION (chữ vàng đồng, đậm). Logo không bị cắt, che, méo. ${kenh === 'Website' ? 'Logo ở góc trên trái; chân ảnh có Hotline/Zalo 0932 668 642, www.onioffice.com, sales@onioffice.vn.' : kenh === 'LinkedIn' ? 'Logo nằm giữa thẻ nâu; chân thẻ có 0932 668 642 và www.onioffice.com.' : 'Logo ở góc trên trái; chân ảnh có 0932 668 642, www.onioffice.com, sales@onioffice.vn.'}
 4) Không có từ tuyệt đối (nhất, số 1, 100%, hàng đầu) và không có "tư vấn pháp lý/thuế/kế toán".
 5) ${kenh === 'Website' ? 'Nếu có giá thì phải ghi cả "chưa VAT" và "gồm VAT".' : 'KHÔNG được có giá tiền trên hình.'}
 6) Cân đối, dễ đọc trên điện thoại.

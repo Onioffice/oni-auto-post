@@ -53,7 +53,7 @@ const LUAT_VIDEO = `LUẬT VIDEO ONI OFFICE (bắt buộc):
   · Có thể thêm Hook 3 trước lời kêu gọi cuối. Mỗi hook phải hiện cả ở lời thoại và chữ trên hình của cảnh đó.
   · Ghi rõ trong "hooks": [{"giay":"0–3","cau":"…","kieu":"câu hỏi|con số|bất ngờ|lật vấn đề|hứa hẹn"}] và đánh dấu "hook": true ở cảnh chứa hook.
 - Nhân vật và bối cảnh đều do AI tạo. Nhân vật chỉ là người dẫn hoặc nhân viên tư vấn minh họa; KHÔNG đóng vai khách hàng thật, KHÔNG nói lời khen/đánh giá như khách, KHÔNG dùng tên, mặt, logo người/công ty có thật.
-- KHÔNG ghi nhãn AI ("Nội dung do AI tạo", "ảnh minh họa"…) trên hình, lời thoại hay caption – khi đăng bật nút khai báo AI (chị chốt 28/11). Caption có 3–5 hashtag; cuối video có logo Oni Office + Hotline/Zalo 0932 668 642 + onioffice.vn.
+- KHÔNG ghi nhãn AI ("Nội dung do AI tạo", "ảnh minh họa"…) trên hình, lời thoại hay caption – khi đăng bật nút khai báo AI (chị chốt 28/11). Caption có 3–5 hashtag; cuối video có logo Oni Office + Hotline/Zalo 0932 668 642 + www.onioffice.com.
 - Cơ sở (chuẩn Oni Studio 22/11): chỉ ghi tên "Oni Office Tân Định – Trung tâm Quận 1 cũ" và "Oni Office Gò Vấp – KDC CityLand Park Hills"; KHÔNG ghi số nhà, tên đường trên video.
 - Không ghi giá, ưu đãi trên hình hay lời thoại (giá chỉ báo khi khách hỏi). Không hứa hẹn kiểu "đảm bảo 100%", "rẻ nhất", "số 1", "tốt nhất".
 - Không nói Oni "tư vấn pháp lý/luật/thuế"; chỉ nói "hỗ trợ thủ tục". Tin chính sách phải đúng nguồn, ghi rõ số hiệu nếu nêu.
@@ -141,7 +141,7 @@ async function main() {
   const iLL = process.argv.indexOf('--lam-lai');   // node scripts/video.mjs --lam-lai 12 → làm lại đúng video #12 (VD áp luật mới)
   if (iLL > 0) for (const id of String(process.argv[iLL + 1] || '').split(',').reverse()) {
     const v = ds.find(x => String(x.id) === id.trim());
-    if (v) { const i = viec.findIndex(x => x.id === v.id); if (i >= 0) viec.splice(i, 1); viec.unshift({ ...v, _lamLai: true, loi_ra_soat: 'Làm lại: đủ 5–8 cảnh, ≥2 hook (0–3 giây và giữa video), cảnh cuối có logo + Hotline/Zalo 0932 668 642 + onioffice.vn, caption 3–5 hashtag, không ghi nhãn AI.' }); }
+    if (v) { const i = viec.findIndex(x => x.id === v.id); if (i >= 0) viec.splice(i, 1); viec.unshift({ ...v, _lamLai: true, loi_ra_soat: 'Làm lại: đủ 5–8 cảnh, ≥2 hook (0–3 giây và giữa video), cảnh cuối có logo + Hotline/Zalo 0932 668 642 + www.onioffice.com, caption 3–5 hashtag, không ghi nhãn AI.' }); }
   }
   const ket = [];
   // Hàng đang ít → tự lấy tin trong kho làm 1 video mới (hợp kênh TikTok/video ngắn)
