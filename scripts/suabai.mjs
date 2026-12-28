@@ -8,9 +8,9 @@ const txt = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').t
 
 async function main() {
   const [M, cd] = await Promise.all([layMK(), layCaiDat()]);
-  // SUA_MA (chạy tay): "MKT-…; MKT-…: lời dặn" (lời dặn "chỉ hình" = giữ nguyên chữ) → chỉ làm các bài này, kể cả bài đã kẹt quá 3 lần
+  // SUA_MA (chạy tay): "MKT-…; MKT-…: lời dặn" (lời dặn "chỉ hình" = giữ nguyên chữ) → chỉ làm các bài này, kể cả bài đã kẹt quá 3 lần hoặc đang Chờ duyệt (không đụng bài Đã duyệt / Đã đăng)
   const chon = new Map(String(process.env.SUA_MA || '').split(/[;\n]/).map(s => s.trim()).filter(Boolean).map(s => { const i = s.indexOf(':'); return i < 0 ? [s, ''] : [s.slice(0, i).trim(), s.slice(i + 1).trim()]; }));
-  const ds = (M.posts || []).filter(p => !p.del && p.tt === 'Cần sửa' && p.ma && (p.at || '') >= homNay() && (chon.size ? chon.has(p.ma) : (p.lanSua || 0) < 3))
+  const ds = (M.posts || []).filter(p => !p.del && p.ma && (p.at || '') >= homNay() && (chon.size ? chon.has(p.ma) && ['Cần sửa', 'Chờ duyệt'].includes(p.tt) : p.tt === 'Cần sửa' && (p.lanSua || 0) < 3))
     .sort((a, b) => (a.at + a.gio).localeCompare(b.at + b.gio));
   if (process.argv.includes('--dem')) { console.log(cd.suabai === false ? 0 : ds.length); return; }
   if (cd.suabai === false) { console.log('Công tắc sửa bài đang tắt'); return; }
