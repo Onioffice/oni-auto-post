@@ -37,7 +37,7 @@ export const coLogo = () => !!logoImg;
 
 const rrect = (x, X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
 
-// Facebook (theme 'navy') / Instagram, Zalo (theme 'kem') – 1080x1350
+// Mọi kênh dùng theme 'navy' từ 28/12/2026 (theme 'kem' giữ lại để dùng khi Boss yêu cầu) – 1080x1350
 export async function khungFB(o) {
   await chuanBi();
   const kem = o.theme === 'kem';
@@ -195,7 +195,7 @@ export async function infoWeb(o) {
 
 
 // Khung LinkedIn – dựng lại 09/11/2026 THEO ĐÚNG CÁC BÀI CHỊ ĐÃ ĐĂNG trên LinkedIn (Yoki Nguyễn):
-// 1080×1350 (4:5) · nền = chính ảnh thật làm mờ + phủ nâu ấm · ảnh thật sắc nét ở trên · thẻ nâu bo góc ở dưới:
+// 1080×1350 (4:5) · nền = chính ảnh thật làm mờ + phủ navy (Boss chốt 28/12/2026 bỏ nền nâu) · ảnh thật sắc nét ở trên · thẻ navy bo góc ở dưới:
 // logo + ONI OFFICE nhỏ, gạch vàng, dòng nhỏ in hoa (eyebrow), tiêu đề tiếng Anh trắng + dòng 2 vàng, gạch, dòng phụ tiếng Việt nghiêng,
 // chân "TÂN ĐỊNH · GÒ VẤP · www.onioffice.com".  o = { tag, t1, t2, sub }
 export async function khungLI(o, photoBuf) {
@@ -204,21 +204,21 @@ export async function khungLI(o, photoBuf) {
   const F = (w, s, it) => `${it ? 'italic ' : ''}${w} ${s}px "Be Vietnam Pro"`;
   const KEM = '#F3E9DA', VANG = '#F0C66E';
   const img = photoBuf ? await loadImage(photoBuf) : null;
-  // nền: ảnh mờ (thu nhỏ rồi phóng to) + phủ nâu ấm
-  x.fillStyle = '#8C6A48'; x.fillRect(0, 0, W, H);
+  // nền: ảnh mờ (thu nhỏ rồi phóng to) + phủ navy
+  x.fillStyle = '#0C1830'; x.fillRect(0, 0, W, H);
   if (img) { const sc = Math.max(W / img.width, H / img.height) * 1.12, iw = img.width * sc, ih = img.height * sc;
     x.save(); x.filter = 'blur(38px)'; x.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih); x.restore(); }
-  x.fillStyle = 'rgba(150,112,74,0.55)'; x.fillRect(0, 0, W, H);
-  x.strokeStyle = 'rgba(255,240,220,0.22)'; x.lineWidth = 2; x.strokeRect(26, 26, W - 52, H - 52);
+  x.fillStyle = 'rgba(12,24,48,0.72)'; x.fillRect(0, 0, W, H);
+  x.strokeStyle = 'rgba(201,168,120,0.45)'; x.lineWidth = 2; x.strokeRect(26, 26, W - 52, H - 52);
   // 25/11/2026 (Rà soát trả 100% bài LinkedIn vì chữ nhỏ, mờ, thiếu liên hệ): chữ to hơn, thẻ đặc hơn, chân có Hotline/Zalo.
   // ảnh thật sắc nét
   let s = 56; x.font = F(800, s); while (Math.max(x.measureText(o.t1 || '').width, x.measureText(o.t2 || '').width) > W - 156 - 80 && s > 40) { s -= 2; x.font = F(800, s); }
   const CHc = Math.round(452 + 2.85 * s - (o.tag ? 0 : 44) - (o.sub ? 0 : 50)), PH = 540, PW = W - 156, PX = 78, PY = Math.round((H - (PH + 28 + CHc)) / 2);
-  x.save(); x.shadowColor = 'rgba(40,25,10,0.35)'; x.shadowBlur = 30; x.shadowOffsetY = 10; rr(PX, PY, PW, PH, 8); x.fillStyle = '#ddd'; x.fill(); x.restore();
+  x.save(); x.shadowColor = 'rgba(4,10,24,0.45)'; x.shadowBlur = 30; x.shadowOffsetY = 10; rr(PX, PY, PW, PH, 8); x.fillStyle = '#ddd'; x.fill(); x.restore();
   if (img) { x.save(); rr(PX, PY, PW, PH, 8); x.clip(); const sc = Math.max(PW / img.width, PH / img.height), iw = img.width * sc, ih = img.height * sc; x.drawImage(img, PX + (PW - iw) / 2, PY + (PH - ih) / 2, iw, ih); x.restore(); }
-  // thẻ nâu (đặc hơn cho chữ rõ)
+  // thẻ navy (đặc hơn cho chữ rõ)
   const CX = PX, CY = PY + PH + 28, CW = PW, CH = CHc;
-  x.save(); x.shadowColor = 'rgba(40,25,10,0.35)'; x.shadowBlur = 30; x.shadowOffsetY = 10; rr(CX, CY, CW, CH, 18); x.fillStyle = 'rgba(104,76,48,0.98)'; x.fill(); x.restore();
+  x.save(); x.shadowColor = 'rgba(4,10,24,0.45)'; x.shadowBlur = 30; x.shadowOffsetY = 10; rr(CX, CY, CW, CH, 18); x.fillStyle = 'rgba(12,24,48,0.97)'; x.fill(); x.restore(); x.strokeStyle = 'rgba(201,168,120,0.7)'; x.lineWidth = 1.5; rr(CX, CY, CW, CH, 18); x.stroke();
   x.textAlign = 'center'; x.textBaseline = 'middle'; const mx = W / 2; let y = CY + 60;
   // logo + chữ ONI OFFICE
   const lgH = veLogo(x, mx - 250, y - 30, 500);   // 28/12/2026: logo to hơn, slogan đậm dễ đọc   // logo mới có slogan, canh giữa thẻ
