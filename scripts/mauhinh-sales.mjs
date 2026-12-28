@@ -138,7 +138,7 @@ const THU = process.env.ANH_THU || ''; // chạy thử bố cục bằng 1 ảnh
 const KEY = (THU || process.env.DUNG_LAI) ? '' : await khoaGemini(); if (!THU && !process.env.DUNG_LAI && !KEY) throw new Error('Thiếu khoá Gemini');
 const model = (THU || process.env.DUNG_LAI) ? '' : await chonModel(KEY); console.log('Dùng:', model || 'ảnh thử');
 // 13/12/2026: logo mới có slogan – mỗi nền một bản
-const LOGO = { navy: await loadImage('assets/ref/logo-nentoi.png'), kem: await loadImage('assets/ref/logo-nensang.png') };
+const LOGO = { navy: await loadImage('assets/ref/logo-tron-chu-nentoi.png'), kem: await loadImage('assets/ref/logo-tron-chu-nensang.png') };   // 28/12/2026: logo cao 92px – bỏ slogan cho rõ
 const qr = fs.existsSync('assets/ref/qr-oni.png') ? await loadImage('assets/ref/qr-oni.png') : null;
 for (const m of MAU) {
   for (let k = 1; k <= Number(process.env.SO_PA || 2); k++) {

@@ -237,6 +237,8 @@ export function kiemChu(bai) {
   if (bai.kenh === 'Facebook' && (soTag < 3 || soTag > 5)) loi.push(`Facebook cần 3–5 hashtag (đang ${soTag})`);
   if (bai.kenh === 'Instagram' && (soTag < 6 || soTag > 8)) loi.push(`Instagram cần 6–8 hashtag (đang ${soTag})`);
   if (bai.kenh === 'Facebook' && !(bai.nd || '').trimEnd().endsWith(CHU_KY_FB)) loi.push('Facebook thiếu chữ ký công ty cuối bài');
+  // 28/12/2026: Threads chỉ cho tối đa 500 ký tự – máy đăng bỏ bài dài hơn, nên kiểm từ lúc soạn (chừa 20 ký tự an toàn)
+  { const dai = [...((bai.nd || '') + (bai.tag ? ' ' + bai.tag : ''))].length; if (bai.kenh === 'Threads' && dai > 480) loi.push(`Threads dài ${dai} ký tự – phải rút gọn còn tối đa 480 (Threads chỉ cho 500)`); }
   if (/[\u{1D400}-\u{1D7FF}]/u.test(all)) loi.push('Có chữ đậm/nghiêng kiểu Unicode (gây mất dấu, lệch phông) – dùng chữ thường');
   const h = bai.hinh;
   if (h && h.cards) {

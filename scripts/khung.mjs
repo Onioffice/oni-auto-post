@@ -221,9 +221,9 @@ export async function khungLI(o, photoBuf) {
   x.save(); x.shadowColor = 'rgba(40,25,10,0.35)'; x.shadowBlur = 30; x.shadowOffsetY = 10; rr(CX, CY, CW, CH, 18); x.fillStyle = 'rgba(104,76,48,0.98)'; x.fill(); x.restore();
   x.textAlign = 'center'; x.textBaseline = 'middle'; const mx = W / 2; let y = CY + 60;
   // logo + chữ ONI OFFICE
-  const lgH = veLogo(x, mx - 210, y - 30, 420);   // logo mới có slogan, canh giữa thẻ
+  const lgH = veLogo(x, mx - 250, y - 30, 500);   // 28/12/2026: logo to hơn, slogan đậm dễ đọc   // logo mới có slogan, canh giữa thẻ
   y += lgH - 30 + 22; x.fillStyle = VANG; x.fillRect(mx - 40, y, 80, 3);
-  if (o.tag) { y += 40; x.font = F(700, 24); x.letterSpacing = '3px'; x.fillStyle = KEM; x.fillText(String(o.tag).toUpperCase(), mx, y); x.letterSpacing = '0px'; }
+  if (o.tag) { y += 42; x.font = F(700, 28); x.letterSpacing = '3px'; x.fillStyle = KEM; x.fillText(String(o.tag).toUpperCase(), mx, y); x.letterSpacing = '0px'; }
   // tiêu đề 2 dòng
   x.font = F(800, s);
   y += 34 + s * 0.7; x.fillStyle = '#FFFFFF'; x.fillText(o.t1 || '', mx, y);
@@ -232,7 +232,7 @@ export async function khungLI(o, photoBuf) {
   if (o.sub) { y += 44; let ss = 30; x.font = F(500, ss, true); while (x.measureText(o.sub).width > CW - 80 && ss > 24) { ss--; x.font = F(500, ss, true); } x.fillStyle = '#FFFFFF'; x.fillText(o.sub, mx, y); }
   // chân: liên hệ rõ, đủ tương phản
   x.fillStyle = 'rgba(240,198,110,0.18)'; rr(CX + 40, CY + CH - 88, CW - 80, 56, 28); x.fill();
-  x.font = F(700, 24); x.fillStyle = '#FFFFFF'; x.fillText('Tân Định · Gò Vấp  |  0932 668 642  |  www.onioffice.com', mx, CY + CH - 60);
+  { let fs = 28; x.font = F(700, fs); while (x.measureText('Tân Định · Gò Vấp  |  0932 668 642  |  www.onioffice.com').width > CW - 120 && fs > 24) { fs--; x.font = F(700, fs); } } x.fillStyle = '#FFFFFF'; x.fillText('Tân Định · Gò Vấp  |  0932 668 642  |  www.onioffice.com', mx, CY + CH - 60);
   x.textAlign = 'left';
   return c.toBuffer('image/png');
 }
