@@ -75,18 +75,19 @@ export async function khungFB(o) {
     clock: (cx, cy) => { x.strokeStyle = BROWN; x.lineWidth = 3; x.beginPath(); x.arc(cx, cy, 16, 0, 7); x.stroke(); x.beginPath(); x.moveTo(cx, cy - 9); x.lineTo(cx, cy); x.lineTo(cx + 8, cy + 5); x.stroke(); },
     check: (cx, cy) => { x.strokeStyle = BROWN; x.lineWidth = 3; rr(cx - 15, cy - 15, 30, 30, 6); x.stroke(); x.beginPath(); x.moveTo(cx - 8, cy); x.lineTo(cx - 2, cy + 7); x.lineTo(cx + 9, cy - 7); x.stroke(); }
   };
-  const gap = 22, cw = (W - 2 * L - gap) / 2, ch = 186, cy0 = 640;
+  const gap = 22, cw = (W - 2 * L - gap) / 2, ch = 190, cy0 = 644;
   o.cards.slice(0, 4).forEach((k, i) => {
     const X = L + (i % 2) * (cw + gap), Y = cy0 + Math.floor(i / 2) * (ch + gap);
     x.save(); x.shadowColor = 'rgba(0,0,0,0.30)'; x.shadowBlur = 18; x.shadowOffsetY = 8; rr(X, Y, cw, ch, 20); x.fillStyle = '#FFFFFF'; x.fill(); x.restore();
     if (kem) { rr(X, Y, cw, ch, 20); x.strokeStyle = 'rgba(137,100,65,0.25)'; x.lineWidth = 1.5; x.stroke(); }
-    const cx = X + 66, cy = Y + 62; x.fillStyle = BEIGE; x.beginPath(); x.arc(cx, cy, 36, 0, 7); x.fill(); (ic[k.icon] || ic.check)(cx, cy);
-    let s1 = 31; x.font = F(700, s1); while (x.measureText(k.t).width > cw - 50 && s1 > 24) { s1--; x.font = F(700, s1); } x.fillStyle = INK; x.fillText(k.t, X + 30, Y + 106);
-    let s2 = 22; x.font = F(400, s2); while (x.measureText(k.s).width > cw - 50 && s2 > 17) { s2--; x.font = F(400, s2); } x.fillStyle = GREY; x.fillText(k.s, X + 30, Y + 146);
+    const cx = X + 64, cy = Y + 54; x.fillStyle = BEIGE; x.beginPath(); x.arc(cx, cy, 34, 0, 7); x.fill(); (ic[k.icon] || ic.check)(cx, cy);
+    let s1 = 31; x.font = F(700, s1); while (x.measureText(k.t).width > cw - 50 && s1 > 24) { s1--; x.font = F(700, s1); } x.fillStyle = INK; x.fillText(k.t, X + 30, Y + 98);
+    /* 28/12/2026: dòng phụ to, đậm hơn – bị trả vì khó đọc trên điện thoại */ let s2 = 26; x.font = F(500, s2); while (x.measureText(k.s).width > cw - 50 && s2 > 20) { s2--; x.font = F(500, s2); } x.fillStyle = 'rgb(66,72,88)'; x.fillText(k.s, X + 30, Y + 143);
   });
-  const ly = cy0 + 2 * ch + gap + 26;
-  x.strokeStyle = GOLD; x.lineWidth = 3; x.beginPath(); x.arc(L + 14, ly + 14, 12, 0, 7); x.stroke(); x.fillStyle = GOLD; x.beginPath(); x.arc(L + 14, ly + 14, 4, 0, 7); x.fill();
-  x.font = F(600, 26); x.fillStyle = TXT; x.fillText(o.loc || 'Văn phòng chia sẻ · phòng riêng · phòng họp tại 2 cơ sở', L + 40, ly - 2);
+  const ly = cy0 + 2 * ch + gap + 30;
+  const loc = o.loc || 'Văn phòng chia sẻ · phòng riêng · phòng họp tại 2 cơ sở'; x.font = F(600, 26); const lx = (W - x.measureText(loc).width - 40) / 2;   // canh giữa cùng trục với dòng mời bên dưới
+  x.strokeStyle = GOLD; x.lineWidth = 3; x.beginPath(); x.arc(lx + 14, ly + 14, 12, 0, 7); x.stroke(); x.fillStyle = GOLD; x.beginPath(); x.arc(lx + 14, ly + 14, 4, 0, 7); x.fill();
+  x.fillStyle = TXT; x.fillText(loc, lx + 40, ly - 2);
   x.textAlign = 'center'; x.font = F(700, 33); x.fillStyle = GOLD_L; x.fillText(o.cta || 'Liên hệ để được hỗ trợ & nhận báo giá', W / 2, ly + 50); x.textAlign = 'left';
   const fy0 = 1200, fy1 = 1300; rr(L - 8, fy0, W - 2 * L + 16, 100, 26); x.fillStyle = kem ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.047)'; x.fill(); x.strokeStyle = 'rgba(217,178,106,0.7)'; x.lineWidth = 2; x.stroke();
   const cols = [['phone', '0932 668 642', 'Hotline'], ['globe', 'www.onioffice.com', 'Website'], ['mail', 'sales@onioffice.vn', 'Email']], colw = (W - 2 * L + 16) / 3;
@@ -97,7 +98,7 @@ export async function khungFB(o) {
     else if (gph === 'mail') { rr(cx - 14, cy - 10, 28, 20, 3); x.stroke(); x.beginPath(); x.moveTo(cx - 13, cy - 8); x.lineTo(cx, cy + 2); x.lineTo(cx + 13, cy - 8); x.stroke(); }
     else { rr(cx - 9, cy - 15, 18, 30, 4); x.stroke(); x.beginPath(); x.arc(cx, cy + 9, 1.8, 0, 7); x.fill(); }
     x.font = F(700, i ? 22 : 25); x.fillStyle = TXT; x.fillText(v, X + 80, cy - 27);
-    x.font = F(400, 19); x.fillStyle = kem ? GREY : 'rgb(200,207,223)'; x.fillText(lab, X + 80, cy + 5);
+    x.font = F(500, 22); x.fillStyle = kem ? GREY : 'rgb(222,227,238)'; x.fillText(lab, X + 80, cy + 4);
     if (i) { x.strokeStyle = 'rgba(217,178,106,0.47)'; x.lineWidth = 2; x.beginPath(); x.moveTo(X + 4, fy0 + 24); x.lineTo(X + 4, fy1 - 24); x.stroke(); }
   });
   return c.toBuffer('image/png');
@@ -131,7 +132,7 @@ export async function mauA(o, photoBuf) {
     rr(PX, PY, PW, PH, 14); x.fillStyle = '#F6EDDC'; x.fill();
     x.fillStyle = '#0C1830'; rr(PX, PY, PW, 64, 14); x.fill(); x.fillRect(PX, PY + 40, PW, 24);
     x.textBaseline = 'middle'; x.font = F(700, 17); x.letterSpacing = '2px'; x.fillStyle = GOLD; x.fillText('THÔNG TIN VĂN BẢN', PX + 24, PY + 33); x.letterSpacing = '0px';
-    const dong = [['Số hiệu', vb.soHieu], ['Cơ quan ban hành', vb.coQuan], ['Hiệu lực', vb.hieuLuc], [vb.thayThe ? 'Thay thế' : '', vb.thayThe], ['Áp dụng cho', vb.apDung]].filter(d => d[0] && d[1]);
+    const dong = [['Số hiệu', vb.soHieu], ['Cơ quan ban hành', vb.coQuan], ['Hiệu lực', vb.hieuLuc], [/\d+\/\d{4}\//.test(vb.thayThe || '') && !/[Gg]iảm|[Tt]ăng/.test(vb.thayThe) ? 'Thay thế' : 'Nội dung chính', vb.thayThe || vb.noiDung], ['Áp dụng cho', vb.apDung]].filter(d => d[0] && d[1]);
     const tach = (s, max) => { const w = String(s).split(/\s+/), out = []; let l = ''; for (const t of w) { const n = l ? l + ' ' + t : t; if (x.measureText(n).width > max && l) { out.push(l); l = t; } else l = n; } if (l) out.push(l); return out; };
     let yy = PY + 92;
     for (const [k, v] of dong) {

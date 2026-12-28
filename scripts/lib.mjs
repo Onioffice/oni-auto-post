@@ -225,10 +225,15 @@ export async function igDangAnh(anhUrl, caption) {
 // ---------- Kiểm lỗi chữ (phần máy kiểm được) ----------
 const CAM = [/tư vấn\s+(pháp lý|luật|thuế|kế toán)/i, /\bsố\s*1\b/i, /100\s*%/, /đắc địa/i, /\bxịn\b/i, /rẻ nhất/i, /tốt nhất/i, /hàng đầu/i, /uy tín nhất/i, /cam kết tuyệt đối/i, /tư vấn\s+pháp luật/i, /dịch vụ pháp lý/i, /hình ảnh minh họa/i, /(?<!(ít|thống|duy|hợp|đồng|thứ|chuyên)\s)\bnhất\b(?!\s*(là|định|quán|thiết|trí))/i, /đảm bảo\s+(được\s+)?(cấp|duyệt|thành công)/i];
 const NOI_BO = [/NHÁP/, /chờ chị duyệt/i, /====/, /File nguồn/i, /\bBot\b/];
+// 28/12/2026: số liệu Search Console / ghi chú học thị trường là việc nội bộ, không đưa ra bài cho khách
+const SO_NOI_BO = /(lượt hiển thị|chưa có nhấp|\d+\s+(lượt\s+)?nhấp|vị trí\s+(trung bình\s+|khoảng\s+)?\d+[.,]\d|search console|từ khóa thương hiệu|học thị trường\s*:)/i;
+// Trích đúng chỗ sai (kèm vài chữ hai bên) để người và máy sửa đều biết sửa ở đâu
+const trich = (s, r) => { const t = String(s).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), m = t.match(r); return m ? `«${t.slice(Math.max(0, m.index - 25), m.index + m[0].length + 25).trim()}»` : ''; };
 export function kiemChu(bai) {
   const loi = [], all = [bai.tieude, bai.nd, JSON.stringify(bai.hinh || {})].join('\n');
-  for (const r of CAM) if (r.test(all)) loi.push('Có từ cấm: ' + r.source);
-  for (const r of NOI_BO) if (r.test(bai.nd || '')) loi.push('Còn chữ nội bộ: ' + r.source);
+  for (const r of CAM) if (r.test(all)) loi.push('Có từ cấm ở đoạn ' + (trich(all, r) || r.source));
+  for (const r of NOI_BO) if (r.test(bai.nd || '')) loi.push('Còn chữ nội bộ ở đoạn ' + (trich(bai.nd, r) || r.source));
+  { const chu = [all, JSON.stringify([bai.hinhWeb, bai.hinhLI].filter(Boolean))].join('\n'); if (SO_NOI_BO.test(chu)) loi.push('Lộ số liệu/ghi chú nội bộ của Oni ở đoạn ' + trich(chu, SO_NOI_BO) + ' – bỏ hẳn, viết theo điều khách cần biết'); }
   if (/\d[\d.,]*\s*(đồng|đ(?![\p{L}])|vnđ|vnd|k(?![\p{L}])|nghìn|ngàn|triệu|usd|\$)/iu.test(bai.nd || '')) loi.push('Caption có ghi giá (giá chỉ được để trên hình)');
   if (/Oni\s*\n\s*Office/.test(bai.nd || '')) loi.push('"Oni Office" bị tách dòng');
   const GIA = /\d[\d.,]*\s*(đồng|đ(?![\p{L}])|vnđ|vnd|k(?![\p{L}])|nghìn|ngàn|triệu|usd|\$)|chưa VAT|gồm VAT/iu;
@@ -248,7 +253,7 @@ export function kiemChu(bai) {
   if (/0932\s?668\s?642/.test(all) === false && ['Facebook', 'Zalo', 'Website'].includes(bai.kenh)) loi.push('Thiếu Hotline/Zalo 0932 668 642 trong bài');
   // 13/12/2026 (Boss): cấm chữ mơ hồ; bài luật/chính sách phải ghi rõ số hiệu văn bản + cơ quan ban hành + điều/khoản
   const MO_HO = /(đối chiếu văn bản gốc|đối chiếu văn bản|xem văn bản gốc|xem chi tiết văn bản|cần kiểm|điều khoản chuyển tiếp(?!\s*(tại|theo|ở)\s*(điều|khoản))|theo quy định mới(?!\s*(tại|của)))/i;
-  if (MO_HO.test(all)) loi.push('Có chữ mơ hồ (VD "đối chiếu văn bản gốc", "cần kiểm") – phải ghi rõ số hiệu văn bản, cơ quan ban hành, điều/khoản');
+  if (MO_HO.test(all)) loi.push('Có chữ mơ hồ ở đoạn ' + trich(all, MO_HO) + ' – phải ghi rõ số hiệu văn bản, cơ quan ban hành, điều/khoản');
   const SO_HIEU = /(\d{1,4}\/\d{4}\/[A-ZĐ]{1,5}(-[A-ZĐ0-9]{1,10})*|Luật\s+số\s+\d+\/\d{4}\/QH\d+)/;
   if (LA_LUAT.test(bai.tieude || '') || /(nghị định|thông tư|quyết định|nghị quyết|luật số)/i.test(bai.tieude || '')) {
     if (!SO_HIEU.test(bai.nd || '')) loi.push('Bài luật/chính sách thiếu số hiệu văn bản đầy đủ trong nội dung (VD 393/2026/NĐ-CP)');

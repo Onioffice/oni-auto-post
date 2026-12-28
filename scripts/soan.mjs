@@ -70,7 +70,7 @@ async function kiemHinh(png, kenh, mime = 'image/png', lan = 1, model) {
   const t = await claude({
     model,
     max_tokens: 3000,
-    system: 'Bạn là người kiểm lỗi hình bài đăng của Oni Office. Rất khắt khe. Chỉ trả lời DUY NHẤT một đối tượng JSON, không viết gì khác.',
+    system: 'Bạn là người kiểm lỗi hình bài đăng của Oni Office. Khắt khe với lỗi thật, không bắt lỗi phỏng đoán. Chỉ trả lời DUY NHẤT một đối tượng JSON, không viết gì khác.',
     messages: [{ role: 'user', content: [
       { type: 'image', source: { type: 'base64', media_type: mime, data: png.toString('base64') } },
       { type: 'text', text: `Hình cho kênh ${kenh}. Kiểm từng điểm, nhìn kỹ từng chữ:
@@ -81,7 +81,8 @@ async function kiemHinh(png, kenh, mime = 'image/png', lan = 1, model) {
 4) Không có từ tuyệt đối (nhất, số 1, 100%, hàng đầu) và không có "tư vấn pháp lý/thuế/kế toán".
 5) ${kenh === 'Website' ? 'Nếu có giá thì phải ghi cả "chưa VAT" và "gồm VAT".' : 'KHÔNG được có giá tiền trên hình.'}
 6) Cân đối, dễ đọc trên điện thoại.
-Trả lời đúng dạng: \`\`\`json\n{"dat": true|false, "loi": ["…"]}\n\`\`\`` }
+PHÂN LOẠI: "loi" = lỗi thật nhìn thấy rõ, không thể đăng: sai chính tả/câu vô nghĩa, sai hoặc mâu thuẫn thông tin, chữ chồng/tràn/bị cắt, chữ không đọc được, sai logo, từ cấm, giá. "gopY" = góp ý thẩm mỹ (khoảng cách, cỡ chữ ước lượng, bố cục có thể đẹp hơn, ảnh chụp hơi mềm, chữ trên vách kính trong ảnh thật). Khung do máy vẽ đã cố định cỡ chữ và giãn dòng trên 1,2 – không tự ước lượng pixel để báo lỗi. "dat" là false CHỈ khi có "loi".
+Trả lời đúng dạng: \`\`\`json\n{"dat": true|false, "loi": ["…"], "gopY": ["…"]}\n\`\`\`` }
     ] }]
   });
   try { return layJSON(t); } catch (e) {
@@ -91,7 +92,7 @@ Trả lời đúng dạng: \`\`\`json\n{"dat": true|false, "loi": ["…"]}\n\`\`
 }
 
 // yeuCau: việc chị giao (có thì viết đúng yêu cầu, bài luôn vào Chờ duyệt). lenh: mã việc.
-export async function soanBai({ ngay, kenhs, yeuCau = '', lenh = '', yTuong = '', gio = '', timTin = true, thayMa = '', tieuDeCo = '' }) {
+export async function soanBai({ ngay, kenhs, yeuCau = '', lenh = '', yTuong = '', gio = '', timTin = true, thayMa = '', tieuDeCo = '', giuChu = null }) {
   await chuanBi();
   if (!coLogo()) throw new Error('Không tải được logo Oni từ website – dừng, không làm hình thiếu logo');
   const cu = ((await layMK()).posts || []).filter(x => x.tt !== 'Hủy'); _baiCu = cu;   // danh sách mới cho bước kiểm tiêu đề
@@ -134,7 +135,7 @@ ${Object.entries(KHO_ANH).map(([k, v]) => '  ' + k + ': ' + v[1]).join('\n')}
   {"kenh":"Threads","tieude":"…","nd":"chỉ chữ, ngắn, tự nhiên, kết bằng câu hỏi thực chất, không hashtag quảng cáo, không giá"},
   {"kenh":"X","tieude":"…","nd":"≤ 270 ký tự, song ngữ: tiếng Anh trước, tiếng Việt sau, không giá"},
   {"kenh":"LinkedIn","tieude":"…","nd":"tiếng Anh trước, tiếng Việt sau; có góc nhìn/trải nghiệm, chuyên nghiệp","hinhLI":{"tag":"2–4 chữ tiếng Anh, VD HOW WE WORK","t1":"2–5 chữ tiếng Anh (trắng)","t2":"2–5 chữ tiếng Anh (vàng)","sub":"1 câu tiếng Việt ≤ 12 chữ","anhThat":"<một mã trong kho ảnh thật ở trên>"}},
-  {"kenh":"Website","tieude":"…","nd":"<p>…bài HTML đầy đủ…</p>","coGia":false,"hinhWeb":{"tag":"…","lines":["…","…","…"],"sub":["…","…"],"anhThat":"oni-td-hop","vanBan":{"soHieu":"CHỈ bài luật/chính sách: số hiệu đầy đủ VD 393/2026/NĐ-CP","coQuan":"VD Chính phủ","hieuLuc":"dd/mm/yyyy","thayThe":"văn bản bị thay (nếu có)","apDung":"ai áp dụng, ≤ 8 chữ"}},
+  {"kenh":"Website","tieude":"…","nd":"<p>…bài HTML đầy đủ…</p>","coGia":false,"hinhWeb":{"tag":"…","lines":["…","…","…"],"sub":["…","…"],"anhThat":"oni-td-hop","vanBan":{"soHieu":"CHỈ bài luật/chính sách: số hiệu đầy đủ VD 393/2026/NĐ-CP","coQuan":"VD Chính phủ","hieuLuc":"dd/mm/yyyy","thayThe":"số hiệu văn bản cũ bị thay (nếu có)","noiDung":"điểm chính ≤ 8 chữ","apDung":"ai áp dụng, ≤ 8 chữ"}},
    "anhTrongBai":[{"sauMuc":2,"loai":"anh","ma":"td-hop-a","chuThich":"…"},{"sauMuc":4,"loai":"infographic","nhan":"…","tieuDe":"…","cacY":["…","…","…"],"chuThich":"…"}]}
  ]}
 \`\`\``) }]
@@ -142,9 +143,10 @@ ${Object.entries(KHO_ANH).map(([k, v]) => '  ' + k + ': ' + v[1]).join('\n')}
   let kq = layJSON(t);
   // 13/12/2026 (Boss): bài từ tin săn được giữ NGUYÊN VĂN tiêu đề hook của trang nguồn
   if (tieuDeCo) (kq.bai || []).forEach(b => { b.tieude = tieuDeCo; });
+  if (giuChu) (kq.bai || []).forEach(b => Object.assign(b, giuChu));   // 28/12/2026: bài chỉ hỏng hình – giữ nguyên chữ đã duyệt
   // 13/12/2026: kiểm tiêu đề trùng/na ná bài 60 ngày → bắt viết lại 1 lần, vẫn trùng thì bài vào "Cần sửa"
   const trung = (kq.bai || []).filter(b => kenhs.includes(b.kenh)).map(b => [b, kiemTieuDe(b.tieude, b.kenh, cu, thayMa)]).filter(x => x[1]);
-  if (trung.length && !tieuDeCo) {   // tin săn được giữ nguyên tiêu đề → trùng nghĩa là tin đã viết rồi: để bước kiểm đánh "Cần sửa"
+  if (trung.length && !tieuDeCo && !giuChu) {   // tin săn được giữ nguyên tiêu đề → trùng nghĩa là tin đã viết rồi: để bước kiểm đánh "Cần sửa"
     console.log('Tiêu đề trùng, viết lại:', trung.map(x => x[1]).join(' | '));
     try {
       const t2 = await claude({ max_tokens: 16000, system: QUY_TAC, messages: [{ role: 'user', content: HOI.v }, { role: 'assistant', content: t },
@@ -153,59 +155,99 @@ ${Object.entries(KHO_ANH).map(([k, v]) => '  ' + k + ': ' + v[1]).join('\n')}
       if (tieuDeCo) (kq.bai || []).forEach(b => { b.tieude = tieuDeCo; });
     } catch (e) { console.error('Viết lại tiêu đề lỗi:', e.message); }
   }
-  return xuLyBai({ kq, ngay, kenhs, gio, yeuCau, lenh, yTuong, timTin, thayMa });
+  return xuLyBai({ kq, ngay, kenhs, gio, yeuCau, lenh, yTuong, timTin, thayMa, giuTieuDe: !!tieuDeCo, giuChu: !!giuChu });
+}
+
+// 28/12/2026: gắn hashtag + chữ ký (gọi lại được nhiều lần)
+function ganChuKy(b) {
+  if (b.kenh === 'Website') return;
+  let nd = (b.nd || '').replace(/\n*—{3,}[\s\S]*$/, '').trimEnd();
+  if (b.tag && !nd.includes(b.tag)) nd += '\n\n' + b.tag;
+  if (b.kenh === 'Facebook') nd += '\n\n' + CHU_KY_FB;
+  b.nd = nd;
+}
+// 28/12/2026: máy kiểm thấy lỗi thì nhờ Claude sửa đúng chỗ đó ngay, không trả cả bài về "Cần sửa".
+// chiHinh = chỉ sửa chữ trên hình; cam = các trường không được đổi.
+async function suaTheoLoi(b, loi, { chiHinh = false, cam = [] } = {}) {
+  const truong = (chiHinh ? ['hinh', 'hinhWeb', 'hinhLI'] : ['tieude', 'nd', 'tag', 'hinh', 'hinhWeb', 'hinhLI', 'anhTrongBai']).filter(k => b[k] !== undefined && !cam.includes(k));
+  const goc = Object.fromEntries(truong.map(k => [k, k === 'nd' && b.kenh !== 'Website' ? String(b.nd).replace(/\n*—{3,}[\s\S]*$/, '').replace(b.tag || '\u0000', '').trimEnd() : b[k]]));
+  const t = await claude({ max_tokens: 16000, system: QUY_TAC, messages: [{ role: 'user', content: `Bài kênh ${b.kenh} dưới đây bị máy kiểm trả về. Sửa ĐÚNG các lỗi nêu ra, giữ nguyên mọi chỗ khác; không thêm số liệu hay căn cứ mới, không viết né tránh (chỗ không rõ căn cứ thì bỏ).
+LỖI:
+${loi.map(s => '- ' + s).join('\n')}
+${chiHinh ? `NỘI DUNG BÀI (chỉ để đối chiếu, không trả lại): ${b.tieude}\n${String(b.nd).replace(/<[^>]+>/g, ' ').slice(0, 3000)}\n` : ''}BÀI:
+\`\`\`json
+${JSON.stringify(goc)}
+\`\`\`
+Trả lời DUY NHẤT một khối \`\`\`json đúng các trường trên.` }] });
+  const m = layJSON(t);
+  for (const k of truong) if (m[k] && typeof m[k] === typeof b[k]) b[k] = m[k];
+  ganChuKy(b);
 }
 
 // Bước 2–7 dùng chung: gắn chữ ký → kiểm chữ → vẽ hình → kiểm hình → tải hình → đưa vào app.
 // tuNgoai = 'Grok Bot' khi bài do bot bên ngoài viết và nộp qua cổng (luôn vào Chờ duyệt).
 let _baiCu = null;
 const baiCu = async () => (_baiCu ||= ((await layMK()).posts || []).filter(x => x.tt !== 'Hủy'));
-export async function xuLyBai({ kq, ngay, kenhs, gio = '', yeuCau = '', lenh = '', yTuong = '', timTin = false, tuNgoai = '', thayMa = '', gom = null }) {
+export async function xuLyBai({ kq, ngay, kenhs, gio = '', yeuCau = '', lenh = '', yTuong = '', timTin = false, tuNgoai = '', thayMa = '', gom = null, giuTieuDe = false, giuChu = false }) {
   await chuanBi();
   if (!coLogo()) throw new Error('Không tải được logo Oni từ website – dừng, không làm hình thiếu logo');
   const ra = [];
   for (const b of (kq.bai || []).filter(b => kenhs.includes(b.kenh))) {
     try {
       // Gắn hashtag + chữ ký công ty (Facebook) theo đúng mẫu chị chốt
-      if (b.kenh !== 'Website') {
-        let nd = (b.nd || '').replace(/\n*—{3,}[\s\S]*$/, '').trimEnd();
-        if (b.tag && !nd.includes(b.tag)) nd += '\n\n' + b.tag;
-        if (b.kenh === 'Facebook') nd += '\n\n' + CHU_KY_FB;
-        b.nd = nd;
-      }
+      ganChuKy(b);
       // 2) Kiểm lỗi chữ bằng máy + tiêu đề không trùng bài 60 ngày (13/12/2026)
-      let loi = kiemChu(b);
-      const trungTD = kiemTieuDe(b.tieude, b.kenh, await baiCu(), thayMa); if (trungTD) loi.push(trungTD);
+      const kiem = async () => { const l = kiemChu(b), td = kiemTieuDe(b.tieude, b.kenh, await baiCu(), thayMa); if (td) l.push(td); return l; };
+      const cam = giuChu ? ['tieude', 'nd', 'tag'] : giuTieuDe ? ['tieude'] : [];
+      let loi = await kiem();
+      for (let i = 0; i < 2 && loi.length; i++) {
+        console.log(`Tự sửa chữ ${b.kenh} (lần ${i + 1}): ${loi.join('; ')}`);
+        try { await suaTheoLoi(b, loi, { cam }); loi = await kiem(); } catch (e) { console.error('Tự sửa chữ lỗi:', e.message); break; }
+      }
       // 3) Vẽ hình
-      let buf, mime = 'image/png', ten;
+      let buf, mime = 'image/png', ten, veLai = null, gopY = [];
       if (b.kenh === 'Website') {
         const ma = await chonAnh(b.hinhWeb?.anhThat, ngay); b._anhGoc = ma;
         const anh = (KHO_ANH[ma] && await anhTheoMa(ma)) || (await wpTimAnh(b.hinhWeb?.anhThat || 'oni-td-hop'))[0] || (await wpTimAnh('oni-building-hero'))[0];
         if (!anh) throw new Error('Không tìm được ảnh thật của Oni trong thư viện website');
         const photo = Buffer.from(await (await fetch(anh)).arrayBuffer());
-        buf = await mauA(b.hinhWeb, photo); mime = 'image/jpeg'; ten = `web_${ngay}_oni_1200x628@2x.jpg`;
+        veLai = () => mauA(b.hinhWeb, photo); buf = await veLai(); mime = 'image/jpeg'; ten = `web_${ngay}_oni_1200x628@2x.jpg`;
         b.nd = await themAnhTrongBai(b.nd);   // trình bày đúng mẫu bài website đã đăng
         b.nd = await chenHinhTheoMuc(b.nd, b.anhTrongBai, ngay, b.tieude);   // hình trong bài theo nội dung từng mục
       } else if (b.kenh === 'LinkedIn') {   // LinkedIn: khung navy – chữ vàng (28/12/2026 bỏ nền nâu), ảnh thật trong khung
         const ma = await chonAnh(b.hinhLI?.anhThat || b.anhThat, ngay), url = await anhTheoMa(ma) || await anhTheoMa('td-letan');
         if (!url) throw new Error('Không tìm được ảnh thật cho LinkedIn');
         const h = b.hinhLI || {}; b._anhGoc = ma;
-        buf = await khungLI({ tag: h.tag || 'ONI OFFICE', t1: h.t1 || '', t2: h.t2 || '', sub: h.sub || '' }, Buffer.from(await (await fetch(url)).arrayBuffer())); ten = `li_${ngay}_oni.png`;
+        const photo = Buffer.from(await (await fetch(url)).arrayBuffer());
+        veLai = () => { const h = b.hinhLI || {}; return khungLI({ tag: h.tag || 'ONI OFFICE', t1: h.t1 || '', t2: h.t2 || '', sub: h.sub || '' }, photo); };
+        buf = await veLai(); ten = `li_${ngay}_oni.png`;
         if (!h.t1 || !h.t2) loi.push('LinkedIn thiếu chữ trên hình (hinhLI.t1, t2)');
       } else if (['Facebook', 'Instagram', 'Zalo'].includes(b.kenh)) {
-        buf = await khungFB({ ...b.hinh, theme: 'navy' }); /* 28/12/2026: Boss chốt đồng bộ nền navy cho mọi kênh (bỏ nền kem/nâu) */ ten = `${({ Instagram: 'ig', Zalo: 'zl' })[b.kenh] || 'fb'}_${ngay}_oni.png`;
+        veLai = () => khungFB({ ...b.hinh, theme: 'navy' }); buf = await veLai(); /* 28/12/2026: Boss chốt đồng bộ nền navy cho mọi kênh (bỏ nền kem/nâu) */ ten = `${({ Instagram: 'ig', Zalo: 'zl' })[b.kenh] || 'fb'}_${ngay}_oni.png`;
       }
       const vong = { tim: timTin || yTuong || tuNgoai ? 'ok' : '—', yt: 'ok', kb: 'ok', kc: loi.length ? 'loi' : 'ok', tk: '—', kh: '—', ll: 'ok' };
       let up = { url: '', id: null };
       if (buf) {
         vong.tk = 'ok';
         // 4) Claude xem hình kiểm lỗi
-        const kh = await kiemHinh(buf, b.kenh, mime);   // 09/11: luôn kiểm hình bằng máy tốt (Haiku bắt lỗi kém – chị phát hiện)
+        let kh = await kiemHinh(buf, b.kenh, mime);   // 09/11: luôn kiểm hình bằng máy tốt (Haiku bắt lỗi kém – chị phát hiện)
+        if (!kh.dat && kh.loi?.length) {   // 28/12: sửa chữ trên hình theo lỗi rồi vẽ, kiểm lại 1 lần
+          console.log(`Tự sửa hình ${b.kenh}: ${kh.loi.join('; ')}`);
+          const cu = { hinh: b.hinh, hinhWeb: b.hinhWeb, hinhLI: b.hinhLI };
+          try {
+            await suaTheoLoi(b, kh.loi, { chiHinh: true });
+            const moi = kiemChu(b).filter(l => !loi.includes(l));
+            if (moi.length) Object.assign(b, cu);   // sửa hình lại sinh lỗi chữ mới → giữ bản cũ
+            else { buf = await veLai(); kh = await kiemHinh(buf, b.kenh, mime); }
+          } catch (e) { console.error('Tự sửa hình lỗi:', e.message); }
+        }
+        gopY = kh.gopY || [];
         vong.kh = kh.dat ? 'ok' : 'loi';
         if (!kh.dat) loi = loi.concat(kh.loi || ['Hình chưa đạt']);
         // 5) Tải hình lên website để có link công khai
         up = await wpTaiAnh(buf, ten, `${b.tieude} – Oni Office`, mime);
       }
+      if (gopY.length) console.log(`Góp ý hình ${b.kenh}: ${gopY.join('; ')}`);
       const datHet = loi.length === 0;
       if (!datHet) await ghiLoi('Soạn bài ' + b.kenh, '2. Bot tự bắt được', loi.join('; '), 'Chưa – chờ chị xem', ngay);
       ra.push({ lenh, kenh: b.kenh, at: ngay, gio: gio || GIO[b.kenh], tieude: b.tieude, nd: b.nd, vong,
