@@ -54,12 +54,14 @@ Mỗi ý tưởng một nội dung riêng, ghi kèm "tieuDe" dự kiến. Ý tư
 BÀI WEBSITE (SEO): 1 bài/ngày, nhắm 1 từ khóa chính khác hẳn các bài 60 ngày qua; ưu tiên bài tin luật/thuế mới có từ khóa người ta đang tìm (VD "nghị định 393/2026 giấy phép lao động"), sau đó mới tới từ khóa có lượt hiển thị nhưng vị trí còn thấp, hoặc từ khóa dài chưa có bài (VD: "thuê văn phòng ảo quận 1", "địa chỉ đăng ký kinh doanh Gò Vấp", "thủ tục thành lập công ty vốn nước ngoài", "phòng họp theo giờ Tân Định"). Ghi từ khóa chính vào "goc". Không trùng từ khóa bài website cũ.
 ${kw ? 'Số liệu từ khóa Search Console của onioffice.vn (để chọn từ khóa): ' + kw : ''}
 Hợp giọng từng kênh: Threads = câu hỏi/trao đổi ngắn; LinkedIn = góc nhìn chuyên môn song ngữ (hợp FDI); Website = bài kiến thức đầy đủ; Facebook/Zalo/Instagram = mẹo, lợi ích, không gian Oni.
+Tin nhóm [seo] là GHI CHÚ NỘI BỘ: chỉ lấy chủ đề khách quan tâm, tự đặt "tieuDe" mới cho khách đọc; KHÔNG đưa lượt hiển thị, lượt nhấp, vị trí Google, chữ «Từ khóa…» hay «Học thị trường» vào tiêu đề/nội dung.
 Không bịa số liệu, giá, ưu đãi. Tin có số liệu phải ghi nguồn.
 Trả lời DUY NHẤT khối:
 \`\`\`json
 {"ytuong":[{"ngay":"YYYY-MM-DD","gio":"HH:MM","kenh":"…","tieuDe":"tiêu đề dự kiến, đúng ý bài","yTuong":"1–2 câu nói rõ bài viết gì, cho ai","goc":"góc viết / định dạng","nguon":["https://…"],"tin":123}]}
 \`\`\`` }]
   });
+  // 28/12/2026: tin nhóm "seo" (từ khóa, học thị trường) là ghi chú nội bộ → không lấy tiêu đề của nó làm tiêu đề bài
   // 13/12/2026 (Boss): bài làm từ tin trong kho phải giữ đúng câu hook của tin (mốc ngày, con số, số hiệu) trong tiêu đề
-  return (layJSON(t).ytuong || []).map(y => ({ ...y, hookTin: (kho.find(k => String(k.id) === String(y.tin)) || {}).tieuDe || '' }));
+  return (layJSON(t).ytuong || []).map(y => ({ ...y, hookTin: (kho.find(k => String(k.id) === String(y.tin) && k.loai !== 'seo') || {}).tieuDe || '' }));
 }
