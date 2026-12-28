@@ -186,14 +186,14 @@ export async function xuLyBai({ kq, ngay, kenhs, gio = '', yeuCau = '', lenh = '
         buf = await mauA(b.hinhWeb, photo); mime = 'image/jpeg'; ten = `web_${ngay}_oni_1200x628@2x.jpg`;
         b.nd = await themAnhTrongBai(b.nd);   // trình bày đúng mẫu bài website đã đăng
         b.nd = await chenHinhTheoMuc(b.nd, b.anhTrongBai, ngay, b.tieude);   // hình trong bài theo nội dung từng mục
-      } else if (b.kenh === 'LinkedIn') {   // 09/11: LinkedIn có khung nâu – kem – chữ vàng, ảnh thật trong khung nâu
+      } else if (b.kenh === 'LinkedIn') {   // LinkedIn: khung navy – chữ vàng (28/12/2026 bỏ nền nâu), ảnh thật trong khung
         const ma = await chonAnh(b.hinhLI?.anhThat || b.anhThat, ngay), url = await anhTheoMa(ma) || await anhTheoMa('td-letan');
         if (!url) throw new Error('Không tìm được ảnh thật cho LinkedIn');
         const h = b.hinhLI || {}; b._anhGoc = ma;
         buf = await khungLI({ tag: h.tag || 'ONI OFFICE', t1: h.t1 || '', t2: h.t2 || '', sub: h.sub || '' }, Buffer.from(await (await fetch(url)).arrayBuffer())); ten = `li_${ngay}_oni.png`;
         if (!h.t1 || !h.t2) loi.push('LinkedIn thiếu chữ trên hình (hinhLI.t1, t2)');
       } else if (['Facebook', 'Instagram', 'Zalo'].includes(b.kenh)) {
-        buf = await khungFB({ ...b.hinh, theme: b.kenh === 'Instagram' ? 'kem' : 'navy' }); ten = `${({ Instagram: 'ig', Zalo: 'zl' })[b.kenh] || 'fb'}_${ngay}_oni.png`;
+        buf = await khungFB({ ...b.hinh, theme: 'navy' }); /* 28/12/2026: Boss chốt đồng bộ nền navy cho mọi kênh (bỏ nền kem/nâu) */ ten = `${({ Instagram: 'ig', Zalo: 'zl' })[b.kenh] || 'fb'}_${ngay}_oni.png`;
       }
       const vong = { tim: timTin || yTuong || tuNgoai ? 'ok' : '—', yt: 'ok', kb: 'ok', kc: loi.length ? 'loi' : 'ok', tk: '—', kh: '—', ll: 'ok' };
       let up = { url: '', id: null };
