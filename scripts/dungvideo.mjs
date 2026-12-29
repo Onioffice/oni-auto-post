@@ -56,7 +56,7 @@ Trả lời DUY NHẤT khối:
 
 const CAM = [/cam kết\s*100/i, /rẻ nhất/i, /duy nhất/i, /kiếm tiền/i, /làm giàu/i, /tốt nhất/i, /lừa đảo/i, /đối thủ/i, /\bsố\s*1\b/i, /hàng đầu/i,
   /tư vấn\s+(pháp lý|luật|thuế|kế toán)/i, /Quận\s*\d(?!\s*cũ)/i, /\d+\s*(Nguyễn Văn Nguyễn|Đường số)/i, /Nội dung do AI tạo/i, /ảnh minh họa/i, /ảnh thật/i, /quay trực tiếp/i];
-const GIA = /\d[\d.,]*\s*(đồng|đ(?![\p{L}])|vnđ|vnd|k(?![\p{L}])|nghìn|ngàn|triệu|usd|\$)/iu;
+const GIA = /\d[\d.,]*\s*(đồng|đ(?![\p{L}])|vnđ|vnd|k(?![\p{L}])|nghìn|ngàn(?![\p{L}])|triệu|usd|\$)/iu;
 
 function raSoat(g, v) {
   const loi = [], sc = g.scenes || [], sub = g.subtitles || [];

@@ -80,7 +80,7 @@ function song(x, cx, cy, R, fill, line) { // vòng sóng giống bao lì xì
 }
 async function logo(navy) {
   // 13/12/2026: logo mới có slogan (nền tối / nền sáng)
-  try { return await loadImage(navy ? 'assets/ref/logo-tron-chu-nentoi.png' : 'assets/ref/logo-tron-chu-nensang.png'); }   // 28/12/2026: logo nhỏ (cao 52–70px) bỏ slogan cho rõ catch (e) { return null; }
+  try { return await loadImage(navy ? 'assets/ref/logo-tron-chu-nentoi.png' : 'assets/ref/logo-tron-chu-nensang.png'); } catch (e) { return null; }   // 28/12/2026: logo nhỏ (cao 52–70px) bỏ slogan cho rõ
 }
 
 async function ghep(m, anh, lg) {

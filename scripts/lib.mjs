@@ -234,9 +234,9 @@ export function kiemChu(bai) {
   for (const r of CAM) if (r.test(all)) loi.push('Có từ cấm ở đoạn ' + (trich(all, r) || r.source));
   for (const r of NOI_BO) if (r.test(bai.nd || '')) loi.push('Còn chữ nội bộ ở đoạn ' + (trich(bai.nd, r) || r.source));
   { const chu = [all, JSON.stringify([bai.hinhWeb, bai.hinhLI].filter(Boolean))].join('\n'); if (SO_NOI_BO.test(chu)) loi.push('Lộ số liệu/ghi chú nội bộ của Oni ở đoạn ' + trich(chu, SO_NOI_BO) + ' – bỏ hẳn, viết theo điều khách cần biết'); }
-  if (/\d[\d.,]*\s*(đồng|đ(?![\p{L}])|vnđ|vnd|k(?![\p{L}])|nghìn|ngàn|triệu|usd|\$)/iu.test(bai.nd || '')) loi.push('Caption có ghi giá (giá chỉ được để trên hình)');
+  if (/\d[\d.,]*\s*(đồng|đ(?![\p{L}])|vnđ|vnd|k(?![\p{L}])|nghìn|ngàn(?![\p{L}])|triệu|usd|\$)/iu.test(bai.nd || '')) loi.push('Caption có ghi giá (giá chỉ được để trên hình)');
   if (/Oni\s*\n\s*Office/.test(bai.nd || '')) loi.push('"Oni Office" bị tách dòng');
-  const GIA = /\d[\d.,]*\s*(đồng|đ(?![\p{L}])|vnđ|vnd|k(?![\p{L}])|nghìn|ngàn|triệu|usd|\$)|chưa VAT|gồm VAT/iu;
+  const GIA = /\d[\d.,]*\s*(đồng|đ(?![\p{L}])|vnđ|vnd|k(?![\p{L}])|nghìn|ngàn(?![\p{L}])|triệu|usd|\$)|chưa VAT|gồm VAT/iu;
   if (['Facebook', 'Instagram', 'Threads', 'X'].includes(bai.kenh) && GIA.test(JSON.stringify(bai.hinh || {}) + JSON.stringify(bai.trang || []))) loi.push('Ảnh Facebook/Instagram không được ghi giá');
   const soTag = ((bai.nd || '') + ' ' + (bai.tag || '')).match(/#[\p{L}\p{N}_]+/gu)?.filter((v, i, a) => a.indexOf(v) === i).length || 0;
   if (bai.kenh === 'Facebook' && (soTag < 3 || soTag > 5)) loi.push(`Facebook cần 3–5 hashtag (đang ${soTag})`);
