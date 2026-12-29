@@ -80,7 +80,7 @@ Trả lời DUY NHẤT khối:
 
 // Rà soát = máy kiểm luật cứng + Agent Rà soát (Haiku) kiểm phần còn lại
 const CAM = [/tư vấn\s+(pháp lý|luật|thuế|kế toán)/i, /\bsố\s*1\b/i, /100\s*%/, /rẻ nhất/i, /tốt nhất/i, /hàng đầu/i, /uy tín nhất/i, /cam kết tuyệt đối/i, /Quận\s*\d(?!\s*cũ)/i, /\d+\s*(Nguyễn Văn Nguyễn|Đường số)/i];
-const GIA = /\d[\d.,]*\s*(đồng|đ(?![\p{L}])|vnđ|vnd|k(?![\p{L}])|nghìn|ngàn|triệu|usd|\$)/iu;
+const GIA = /\d[\d.,]*\s*(đồng|đ(?![\p{L}])|vnđ|vnd|k(?![\p{L}])|nghìn|ngàn(?![\p{L}])|triệu|usd|\$)/iu;
 async function raSoat(kb) {
   const loi = [];
   const chu = [kb.kich_ban, kb.caption, ...(kb.phan_canh || []).flatMap(c => [c.chu_tren_hinh, c.loi_thoai])].join('\n');

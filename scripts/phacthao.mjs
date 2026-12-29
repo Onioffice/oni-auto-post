@@ -17,7 +17,7 @@ const ghiVideo = p => crm('/api/video', { method: 'POST', body: JSON.stringify(p
 const taiAnh = (ten, buf) => crm('/api/anh', { method: 'POST', body: JSON.stringify({ ten, b64: buf.toString('base64') }) });
 
 const CAM = [/tư vấn\s+(pháp lý|luật|thuế|kế toán)/i, /\bsố\s*1\b/i, /100\s*%/, /rẻ nhất/i, /tốt nhất/i, /hàng đầu/i, /Quận\s*\d(?!\s*cũ)/i, /\d+\s*(Nguyễn Văn Nguyễn|Đường số)/i];
-const GIA = /\d[\d.,]*\s*(đồng|đ(?![\p{L}])|vnđ|vnd|k(?![\p{L}])|nghìn|ngàn|triệu|usd|\$)/iu;
+const GIA = /\d[\d.,]*\s*(đồng|đ(?![\p{L}])|vnđ|vnd|k(?![\p{L}])|nghìn|ngàn(?![\p{L}])|triệu|usd|\$)/iu;
 
 const LUAT_THIET_KE = `LUẬT THIẾT KẾ PHÁC THẢO ONI OFFICE:
 - Khung dọc 9:16 (1080x1920). Màu Oni Studio: navy #0C1830, kem #F6EDDC, vàng đồng #C9A878, đồng ấm #7A5A1E; phông Be Vietnam Pro đậm. Bố cục chuẩn Studio: logo slogan trên tấm navy góc trên trái, nhãn vàng dưới logo, tiêu đề phần trên (không che mặt nhân vật), phụ đề giữa–dưới, dải liên hệ bo tròn sát chân. Không ghi số nhà, tên đường; chỉ tên cơ sở Oni Office Tân Định / Oni Office Gò Vấp.
@@ -159,7 +159,7 @@ function tuKiem(v, ds) {
 async function main() {
   if (process.env.SU_KIEN === 'schedule' && (await layCaiDat()).phacthao === false) { console.log('Chị đang tắt Agent Thiết kế ý tưởng.'); return; }
   await chuanBi();
-  let logo = null; try { logo = await loadImage('assets/ref/logo-tron-chu-nentoi.png'); }   // 28/12/2026: logo cao 90px – bỏ slogan cho rõ catch (e) {}   // 13/12/2026: logo mới có slogan (dải chân navy)
+  let logo = null; try { logo = await loadImage('assets/ref/logo-tron-chu-nentoi.png'); } catch (e) {}   // 28/12/2026: logo cao 90px – bỏ slogan cho rõ   // 13/12/2026: logo mới có slogan (dải chân navy)
   const ds = (await crm('/api/video')).video || [];
   const lyDoVeLai = v => { const h = (v.lich_su || []).slice(-1)[0]; return h && /Vẽ lại/i.test(h.viec || '') && !/Agent/i.test(h.boi || '') ? String(h.viec).replace(/^.*?Vẽ lại:\s*/i, '') : ''; };
   const hang = [...ds.filter(v => v.trang_thai === 'da_duyet' && !v.file_url && !(v.phan_canh || []).every(c => c.anh)),
