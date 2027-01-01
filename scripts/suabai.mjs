@@ -10,8 +10,11 @@ async function main() {
   const [M, cd] = await Promise.all([layMK(), layCaiDat()]);
   // SUA_MA (chạy tay): "MKT-…; MKT-…: lời dặn" (lời dặn "chỉ hình" = giữ nguyên chữ) → chỉ làm các bài này, kể cả bài đã kẹt quá 3 lần hoặc đang Chờ duyệt (không đụng bài Đã duyệt / Đã đăng)
   const chon = new Map(String(process.env.SUA_MA || '').split(/[;\n]/).map(s => s.trim()).filter(Boolean).map(s => { const i = s.indexOf(':'); return i < 0 ? [s, ''] : [s.slice(0, i).trim(), s.slice(i + 1).trim()]; }));
-  const ds = (M.posts || []).filter(p => !p.del && p.ma && (p.at || '') >= homNay() && (chon.size ? chon.has(p.ma) && ['Cần sửa', 'Chờ duyệt'].includes(p.tt) : p.tt === 'Cần sửa' && (p.lanSua || 0) < 3))
-    .sort((a, b) => (a.at + a.gio).localeCompare(b.at + b.gio));
+  // 01/01/2027: bài bị máy đăng trả về sát giờ thường qua ngày trước khi tới lượt sửa → vẫn làm lại bài trễ tối đa 3 ngày (bài gọi đích danh thì không giới hạn).
+  // Làm xong bài về "Chờ duyệt", Giám đốc Đổi ngày rồi Duyệt. Bài còn kịp ngày được làm trước.
+  const nay = homNay(), tre = p => (p.at || '') < nay;
+  const ds = (M.posts || []).filter(p => !p.del && p.ma && (chon.size ? chon.has(p.ma) && ['Cần sửa', 'Chờ duyệt'].includes(p.tt) : p.tt === 'Cần sửa' && (p.at || '') >= homNay(-3) && (p.lanSua || 0) < 3))
+    .sort((a, b) => tre(a) - tre(b) || (a.at + a.gio).localeCompare(b.at + b.gio));
   if (process.argv.includes('--dem')) { console.log(cd.suabai === false ? 0 : ds.length); return; }
   if (cd.suabai === false) { console.log('Công tắc sửa bài đang tắt'); return; }
   if (!ds.length) { console.log('Không có bài cần sửa.'); return; }
@@ -26,7 +29,7 @@ async function main() {
     const nguonCu = doan.filter(s => s.startsWith('Nguồn:')).join(' ');
     // Bài chỉ hỏng hình (chữ đã được duyệt) → giữ nguyên chữ, chỉ làm hình mới
     const dan = chon.get(p.ma) || '';
-    const chiHinh = /^chỉ hình/i.test(dan) || !lyChi.some(s => !/hình/i.test(s)) && !dan && /hình[^.|]*(không mở được|onioffice\.vn)|hình cũ/i.test(p.note || '') && !/Lỗi kiểm:|từ cấm|nội bộ/i.test(p.note || '');
+    const chiHinh = /^chỉ hình/i.test(dan) || !lyChi.some(s => !/hình/i.test(s)) && !dan && /hình[^.|]*(không mở được|onioffice\.vn|404|khung navy)|thiếu hình|hình cũ/i.test(p.note || '') && !/Lỗi kiểm:|từ cấm|nội bộ|ký tự|trùng/i.test(p.note || '');
     const luat = LA_LUAT.test(p.tieude || '');
     const yeuCau = `LÀM LẠI bài ${p.ma} kênh ${p.kenh} đăng ${p.at} ${p.gio}. Bài cũ CHƯA ĐẠT, phải viết lại từ đầu cho đạt.
 LÝ DO PHẢI SỬA (làm đúng từng ý, đây là ưu tiên số 1):
