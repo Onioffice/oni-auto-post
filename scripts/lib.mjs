@@ -246,6 +246,11 @@ export function kiemChu(bai) {
   { const dai = [...((bai.nd || '') + (bai.tag ? ' ' + bai.tag : ''))].length; if (bai.kenh === 'Threads' && dai > 480) loi.push(`Threads dài ${dai} ký tự – phải rút gọn còn tối đa 480 (Threads chỉ cho 500)`);
     // 01/01/2027: LinkedIn chỉ cho 3000 ký tự (bài MKT-202612-302 dài 3089 bị máy đăng trả về)
     if (bai.kenh === 'LinkedIn' && dai > 2900) loi.push(`LinkedIn dài ${dai} ký tự – phải rút gọn cả hai phần Anh và Việt còn tối đa 2900 (LinkedIn chỉ cho 3000)`); }
+  // 02/01/2027: máy đăng trả bài LinkedIn thiếu dòng ——— hoặc chỉ có tiếng Anh → bắt từ lúc soạn
+  if (bai.kenh === 'LinkedIn') {
+    const phan = String(bai.nd || '').split(/\n\s*—{3,}\s*\n/), viet = s => (String(s || '').match(/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/gi) || []).length;
+    if (phan.length !== 2 || phan[0].trim().length < 80 || viet(phan[1]) < 20) loi.push('LinkedIn phải có phần tiếng Anh trước, 1 dòng riêng chỉ có «———», rồi phần tiếng Việt đầy đủ');
+  }
   if (/[\u{1D400}-\u{1D7FF}]/u.test(all)) loi.push('Có chữ đậm/nghiêng kiểu Unicode (gây mất dấu, lệch phông) – dùng chữ thường');
   const h = bai.hinh;
   if (h && h.cards) {

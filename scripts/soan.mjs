@@ -134,7 +134,7 @@ ${Object.entries(KHO_ANH).map(([k, v]) => '  ' + k + ': ' + v[1]).join('\n')}
   {"kenh":"Zalo", … cùng dạng Facebook (caption gọn, rõ lợi ích, có Hotline/Zalo) …},
   {"kenh":"Threads","tieude":"…","nd":"chỉ chữ, ngắn, tự nhiên, kết bằng câu hỏi thực chất, không hashtag quảng cáo, không giá"},
   {"kenh":"X","tieude":"…","nd":"≤ 270 ký tự, song ngữ: tiếng Anh trước, tiếng Việt sau, không giá"},
-  {"kenh":"LinkedIn","tieude":"…","nd":"tiếng Anh trước, tiếng Việt sau; có góc nhìn/trải nghiệm, chuyên nghiệp","hinhLI":{"tag":"2–4 chữ tiếng Anh, VD HOW WE WORK","t1":"2–5 chữ tiếng Anh (trắng)","t2":"2–5 chữ tiếng Anh (vàng)","sub":"1 câu tiếng Việt ≤ 12 chữ","anhThat":"<một mã trong kho ảnh thật ở trên>"}},
+  {"kenh":"LinkedIn","tieude":"…","nd":"tiếng Anh trước, rồi 1 dòng riêng chỉ có ———, rồi tiếng Việt; cả bài tối đa 2400 ký tự; có góc nhìn/trải nghiệm, chuyên nghiệp","hinhLI":{"tag":"2–4 chữ tiếng Anh, VD HOW WE WORK","t1":"2–5 chữ tiếng Anh (trắng)","t2":"2–5 chữ tiếng Anh (vàng)","sub":"1 câu tiếng Việt ≤ 12 chữ","anhThat":"<một mã trong kho ảnh thật ở trên>"}},
   {"kenh":"Website","tieude":"…","nd":"<p>…bài HTML đầy đủ…</p>","coGia":false,"hinhWeb":{"tag":"…","lines":["…","…","…"],"sub":["…","…"],"anhThat":"oni-td-hop","vanBan":{"soHieu":"CHỈ bài luật/chính sách: số hiệu đầy đủ VD 393/2026/NĐ-CP","coQuan":"VD Chính phủ","hieuLuc":"dd/mm/yyyy","thayThe":"số hiệu văn bản cũ bị thay (nếu có)","noiDung":"điểm chính ≤ 8 chữ","apDung":"ai áp dụng, ≤ 8 chữ"}},
    "anhTrongBai":[{"sauMuc":2,"loai":"anh","ma":"td-hop-a","chuThich":"…"},{"sauMuc":4,"loai":"infographic","nhan":"…","tieuDe":"…","cacY":["…","…","…"],"chuThich":"…"}]}
  ]}
@@ -159,9 +159,11 @@ ${Object.entries(KHO_ANH).map(([k, v]) => '  ' + k + ': ' + v[1]).join('\n')}
 }
 
 // 28/12/2026: gắn hashtag + chữ ký (gọi lại được nhiều lần)
+// 02/01/2027: chỉ Facebook có chữ ký sau dòng "———". LinkedIn dùng "———" để ngăn phần Anh và phần Việt – trước đây bị cắt nhầm mất cả phần tiếng Việt.
+const boChuKy = b => b.kenh === 'Facebook' ? String(b.nd || '').replace(/\n*—{3,}[\s\S]*$/, '') : String(b.nd || '');
 function ganChuKy(b) {
   if (b.kenh === 'Website') return;
-  let nd = (b.nd || '').replace(/\n*—{3,}[\s\S]*$/, '').trimEnd();
+  let nd = boChuKy(b).trimEnd();
   if (b.tag && !nd.includes(b.tag)) nd += '\n\n' + b.tag;
   if (b.kenh === 'Facebook') nd += '\n\n' + CHU_KY_FB;
   b.nd = nd;
@@ -170,7 +172,7 @@ function ganChuKy(b) {
 // chiHinh = chỉ sửa chữ trên hình; cam = các trường không được đổi.
 async function suaTheoLoi(b, loi, { chiHinh = false, cam = [] } = {}) {
   const truong = (chiHinh ? ['hinh', 'hinhWeb', 'hinhLI'] : ['tieude', 'nd', 'tag', 'hinh', 'hinhWeb', 'hinhLI', 'anhTrongBai']).filter(k => b[k] !== undefined && !cam.includes(k));
-  const goc = Object.fromEntries(truong.map(k => [k, k === 'nd' && b.kenh !== 'Website' ? String(b.nd).replace(/\n*—{3,}[\s\S]*$/, '').replace(b.tag || '\u0000', '').trimEnd() : b[k]]));
+  const goc = Object.fromEntries(truong.map(k => [k, k === 'nd' && b.kenh !== 'Website' ? boChuKy(b).replace(b.tag || '\u0000', '').trimEnd() : b[k]]));
   const t = await claude({ max_tokens: 16000, system: QUY_TAC, messages: [{ role: 'user', content: `Bài kênh ${b.kenh} dưới đây bị máy kiểm trả về. Sửa ĐÚNG các lỗi nêu ra, giữ nguyên mọi chỗ khác; không thêm số liệu hay căn cứ mới, không viết né tránh (chỗ không rõ căn cứ thì bỏ).
 LỖI:
 ${loi.map(s => '- ' + s).join('\n')}
